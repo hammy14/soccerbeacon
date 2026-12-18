@@ -60,12 +60,12 @@ async function syncLeagueStandings(leagueId, competitionCode) {
           }
           // Use the first match
           const mappedId = allTeams[0].id;
-          await upsertStanding(connection, leagueId, mappedId, entry, seasonYear);
+          await upsertStanding(leagueId, mappedId, entry, seasonYear);
           results.updated++;
           continue;
         }
 
-        await upsertStanding(connection, leagueId, teamId, entry, seasonYear);
+        await upsertStanding(leagueId, teamId, entry, seasonYear);
         results.updated++;
       } catch (err) {
         results.errors.push(`${entry.team.name}: ${err.message}`);
@@ -82,7 +82,7 @@ async function syncLeagueStandings(leagueId, competitionCode) {
 /**
  * Upsert a single standing record
  */
-async function upsertStanding(connection, leagueId, teamId, entry, seasonYear) {
+async function upsertStanding(leagueId, teamId, entry, seasonYear) {
   const [existing] = await pool.query(
     'SELECT id FROM standings WHERE league_id = ? AND team_id = ? AND season_year = ?',
     [leagueId, teamId, seasonYear]

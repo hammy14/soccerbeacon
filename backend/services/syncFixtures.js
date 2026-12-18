@@ -67,7 +67,11 @@ async function syncLeagueFixtures(leagueId, competitionCode, options = {}) {
         const status = STATUS_MAP[match.status] || 'scheduled';
         const homeScore = match.score?.fullTime?.home ?? null;
         const awayScore = match.score?.fullTime?.away ?? null;
-        const matchDate = match.utcDate;
+        // football-data.org returns ISO-8601 UTC (e.g. 2026-08-21T19:00:00Z);
+        // MySQL DATETIME needs 'YYYY-MM-DD HH:MM:SS'.
+        const matchDate = match.utcDate
+          ? new Date(match.utcDate).toISOString().slice(0, 19).replace('T', ' ')
+          : null;
         const season = data.competition?.season?.startDate?.slice(0, 4) 
           ? `${data.competition.season.startDate.slice(0, 4)}-${String(parseInt(data.competition.season.startDate.slice(0, 4)) + 1).slice(2)}`
           : '2025-26';
