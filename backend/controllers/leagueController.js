@@ -1,15 +1,74 @@
 const pool = require('../config/database');
 
-// Get all leagues
+// Get all leagues with optional filtering
 exports.getAllLeagues = async (req, res) => {
   try {
-    const connection = await pool.getConnection();
-    const [leagues] = await connection.query(
-      'SELECT * FROM leagues ORDER BY name ASC'
-    );
-    connection.release();
+    const { confederation, level, professional_status, search, limit = 50, offset = 0 } = req.query;
+    
+    let query = 'SELECT * FROM leagues WHERE 1=1';
+    const params = [];
 
-    res.json(leagues);
+    // Add filters
+    if (confederation) {
+      query += ' AND confederation = ?';
+      params.push(confederation);
+    }
+
+    if (level) {
+      query += ' AND level_in_pyramid = ?';
+      params.push(parseInt(level));
+    }
+
+    if (professional_status) {
+      query += ' AND professional_status = ?';
+      params.push(professional_status);
+    }
+
+    if (search) {
+      query += ' AND (name LIKE ? OR country LIKE ? OR description LIKE ?)';
+      const searchTerm = `%${search}%`;
+      params.push(searchTerm, searchTerm, searchTerm);
+    }
+
+    // Add ordering and pagination
+    query += ' ORDER BY name ASC LIMIT ? OFFSET ?';
+    params.push(parseInt(limit), parseInt(offset));
+
+    const [leagues] = await pool.query(query, params);
+
+    // Get total count for pagination
+    let countQuery = 'SELECT COUNT(*) as total FROM leagues WHERE 1=1';
+    const countParams = [];
+
+    if (confederation) {
+      countQuery += ' AND confederation = ?';
+      countParams.push(confederation);
+    }
+    if (level) {
+      countQuery += ' AND level_in_pyramid = ?';
+      countParams.push(parseInt(level));
+    }
+    if (professional_status) {
+      countQuery += ' AND professional_status = ?';
+      countParams.push(professional_status);
+    }
+    if (search) {
+      countQuery += ' AND (name LIKE ? OR country LIKE ? OR description LIKE ?)';
+      const searchTerm = `%${search}%`;
+      countParams.push(searchTerm, searchTerm, searchTerm);
+    }
+
+    const [countResult] = await pool.query(countQuery, countParams);
+
+    res.json({
+      data: leagues,
+      pagination: {
+        total: countResult[0].total,
+        limit: parseInt(limit),
+        offset: parseInt(offset),
+        pages: Math.ceil(countResult[0].total / parseInt(limit)),
+      },
+    });
   } catch (error) {
     console.error('Error fetching leagues:', error);
     res.status(500).json({ error: 'Failed to fetch leagues' });
@@ -21,29 +80,27 @@ exports.getLeagueById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Get league
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT * FROM leagues WHERE id = ?',
       [id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'League not found' });
     }
 
     const league = leagues[0];
 
     // Get teams in league
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT * FROM teams WHERE league_id = ? ORDER BY name ASC',
       [id]
     );
 
     // Get standings
-    const [standings] = await connection.query(
+    const [standings] = await pool.query(
       `SELECT s.*, t.name as team_name, t.logo_url 
        FROM standings s
        JOIN teams t ON s.team_id = t.id
@@ -52,7 +109,6 @@ exports.getLeagueById = async (req, res) => {
       [id]
     );
 
-    connection.release();
 
     res.json({
       league,
@@ -74,26 +130,23 @@ exports.createLeague = async (req, res) => {
       return res.status(400).json({ error: 'Name and country are required' });
     }
 
-    const connection = await pool.getConnection();
 
     // Check if league already exists
-    const [existing] = await connection.query(
+    const [existing] = await pool.query(
       'SELECT id FROM leagues WHERE name = ?',
       [name]
     );
 
     if (existing.length > 0) {
-      connection.release();
       return res.status(400).json({ error: 'League already exists' });
     }
 
-    const [result] = await connection.query(
+    const [result] = await pool.query(
       `INSERT INTO leagues (name, country, description, founded_year, logo_url)
        VALUES (?, ?, ?, ?, ?)`,
       [name, country, description || null, founded_year || null, logo_url || null]
     );
 
-    connection.release();
 
     res.status(201).json({
       id: result.insertId,
@@ -113,16 +166,14 @@ exports.updateLeague = async (req, res) => {
     const { id } = req.params;
     const { name, country, description, founded_year, logo_url } = req.body;
 
-    const connection = await pool.getConnection();
 
     // Check if league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT * FROM leagues WHERE id = ?',
       [id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'League not found' });
     }
 
@@ -151,18 +202,16 @@ exports.updateLeague = async (req, res) => {
     }
 
     if (updateFields.length === 0) {
-      connection.release();
       return res.status(400).json({ error: 'No fields to update' });
     }
 
     updateValues.push(id);
 
-    await connection.query(
+    await pool.query(
       `UPDATE leagues SET ${updateFields.join(', ')} WHERE id = ?`,
       updateValues
     );
 
-    connection.release();
 
     res.json({
       id,
@@ -179,21 +228,18 @@ exports.deleteLeague = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Check if league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT * FROM leagues WHERE id = ?',
       [id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'League not found' });
     }
 
-    await connection.query('DELETE FROM leagues WHERE id = ?', [id]);
-    connection.release();
+    await pool.query('DELETE FROM leagues WHERE id = ?', [id]);
 
     res.json({ message: 'League deleted successfully' });
   } catch (error) {
@@ -207,21 +253,19 @@ exports.getLeagueStandings = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Verify league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT * FROM leagues WHERE id = ?',
       [id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'League not found' });
     }
 
     // Get standings
-    const [standings] = await connection.query(
+    const [standings] = await pool.query(
       `SELECT s.*, t.name as team_name, t.logo_url 
        FROM standings s
        JOIN teams t ON s.team_id = t.id
@@ -230,7 +274,6 @@ exports.getLeagueStandings = async (req, res) => {
       [id]
     );
 
-    connection.release();
 
     res.json(standings);
   } catch (error) {
@@ -244,30 +287,185 @@ exports.getLeagueTeams = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Verify league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT * FROM leagues WHERE id = ?',
       [id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'League not found' });
     }
 
     // Get teams in league
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT * FROM teams WHERE league_id = ? ORDER BY name ASC',
       [id]
     );
 
-    connection.release();
 
     res.json(teams);
   } catch (error) {
     console.error('Error fetching league teams:', error);
     res.status(500).json({ error: 'Failed to fetch league teams' });
+  }
+};
+
+// Get leagues by confederation
+exports.getLeaguesByConfederation = async (req, res) => {
+  try {
+    const { confederation } = req.params;
+    const { limit = 50, offset = 0 } = req.query;
+
+
+    // Get leagues
+    const [leagues] = await pool.query(
+      'SELECT * FROM leagues WHERE confederation = ? ORDER BY name ASC LIMIT ? OFFSET ?',
+      [confederation, parseInt(limit), parseInt(offset)]
+    );
+
+    // Get total count
+    const [countResult] = await pool.query(
+      'SELECT COUNT(*) as total FROM leagues WHERE confederation = ?',
+      [confederation]
+    );
+
+
+    res.json({
+      data: leagues,
+      confederation,
+      pagination: {
+        total: countResult[0].total,
+        limit: parseInt(limit),
+        offset: parseInt(offset),
+        pages: Math.ceil(countResult[0].total / parseInt(limit)),
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching leagues by confederation:', error);
+    res.status(500).json({ error: 'Failed to fetch leagues' });
+  }
+};
+
+// Get leagues by country
+exports.getLeaguesByCountry = async (req, res) => {
+  try {
+    const { country } = req.params;
+    const { limit = 50, offset = 0 } = req.query;
+
+
+    // Get leagues
+    const [leagues] = await pool.query(
+      'SELECT * FROM leagues WHERE country = ? ORDER BY level_in_pyramid ASC, name ASC LIMIT ? OFFSET ?',
+      [country, parseInt(limit), parseInt(offset)]
+    );
+
+    // Get total count
+    const [countResult] = await pool.query(
+      'SELECT COUNT(*) as total FROM leagues WHERE country = ?',
+      [country]
+    );
+
+
+    res.json({
+      data: leagues,
+      country,
+      pagination: {
+        total: countResult[0].total,
+        limit: parseInt(limit),
+        offset: parseInt(offset),
+        pages: Math.ceil(countResult[0].total / parseInt(limit)),
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching leagues by country:', error);
+    res.status(500).json({ error: 'Failed to fetch leagues' });
+  }
+};
+
+// Get leagues by level in pyramid
+exports.getLeaguesByLevel = async (req, res) => {
+  try {
+    const { level } = req.params;
+    const { limit = 50, offset = 0 } = req.query;
+
+    const levelNum = parseInt(level);
+    if (isNaN(levelNum) || levelNum < 1) {
+      return res.status(400).json({ error: 'Level must be a positive integer' });
+    }
+
+
+    // Get leagues
+    const [leagues] = await pool.query(
+      'SELECT * FROM leagues WHERE level_in_pyramid = ? ORDER BY country ASC, name ASC LIMIT ? OFFSET ?',
+      [levelNum, parseInt(limit), parseInt(offset)]
+    );
+
+    // Get total count
+    const [countResult] = await pool.query(
+      'SELECT COUNT(*) as total FROM leagues WHERE level_in_pyramid = ?',
+      [levelNum]
+    );
+
+
+    res.json({
+      data: leagues,
+      level: levelNum,
+      pagination: {
+        total: countResult[0].total,
+        limit: parseInt(limit),
+        offset: parseInt(offset),
+        pages: Math.ceil(countResult[0].total / parseInt(limit)),
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching leagues by level:', error);
+    res.status(500).json({ error: 'Failed to fetch leagues' });
+  }
+};
+
+// Get professional leagues only
+exports.getProfessionalLeagues = async (req, res) => {
+  try {
+    const { confederation, limit = 50, offset = 0 } = req.query;
+
+
+    let query = 'SELECT * FROM leagues WHERE professional_status = "fully_professional" ORDER BY country ASC, name ASC LIMIT ? OFFSET ?';
+    const params = [parseInt(limit), parseInt(offset)];
+
+    if (confederation) {
+      query = 'SELECT * FROM leagues WHERE professional_status = "fully_professional" AND confederation = ? ORDER BY country ASC, name ASC LIMIT ? OFFSET ?';
+      params.unshift(confederation);
+    }
+
+    const [leagues] = await pool.query(query, params);
+
+    // Get total count
+    let countQuery = 'SELECT COUNT(*) as total FROM leagues WHERE professional_status = "fully_professional"';
+    const countParams = [];
+
+    if (confederation) {
+      countQuery += ' AND confederation = ?';
+      countParams.push(confederation);
+    }
+
+    const [countResult] = await pool.query(countQuery, countParams);
+
+
+    res.json({
+      data: leagues,
+      filter: 'fully_professional',
+      confederation: confederation || 'all',
+      pagination: {
+        total: countResult[0].total,
+        limit: parseInt(limit),
+        offset: parseInt(offset),
+        pages: Math.ceil(countResult[0].total / parseInt(limit)),
+      },
+    });
+  } catch (error) {
+    console.error('Error fetching professional leagues:', error);
+    res.status(500).json({ error: 'Failed to fetch leagues' });
   }
 };

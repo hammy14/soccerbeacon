@@ -23,8 +23,7 @@ exports.getAllArticles = async (req, res) => {
     query += ' ORDER BY published_at DESC LIMIT ? OFFSET ?';
     params.push(parseInt(limit), offset);
 
-    const connection = await pool.getConnection();
-    const [articles] = await connection.query(query, params);
+    const [articles] = await pool.query(query, params);
 
     // Get total count
     let countQuery = 'SELECT COUNT(*) as total FROM articles WHERE 1=1';
@@ -40,8 +39,7 @@ exports.getAllArticles = async (req, res) => {
       countParams.push(league_id);
     }
 
-    const [countResult] = await connection.query(countQuery, countParams);
-    connection.release();
+    const [countResult] = await pool.query(countQuery, countParams);
 
     res.json({
       articles,
@@ -63,34 +61,31 @@ exports.getArticleBySlug = async (req, res) => {
   try {
     const { slug } = req.params;
 
-    const connection = await pool.getConnection();
-    const [articles] = await connection.query(
+    const [articles] = await pool.query(
       'SELECT * FROM articles WHERE slug = ?',
       [slug]
     );
 
     if (articles.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Article not found' });
     }
 
     const article = articles[0];
 
     // Increment view count
-    await connection.query(
+    await pool.query(
       'UPDATE articles SET view_count = view_count + 1 WHERE id = ?',
       [article.id]
     );
 
     // Get related articles
-    const [relatedArticles] = await connection.query(
+    const [relatedArticles] = await pool.query(
       `SELECT * FROM articles 
        WHERE league_id = ? AND id != ? AND status = 'published'
        ORDER BY published_at DESC LIMIT 3`,
       [article.league_id, article.id]
     );
 
-    connection.release();
 
     res.json({
       article,
@@ -107,12 +102,10 @@ exports.getArticleById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
-    const [articles] = await connection.query(
+    const [articles] = await pool.query(
       'SELECT * FROM articles WHERE id = ?',
       [id]
     );
-    connection.release();
 
     if (articles.length === 0) {
       return res.status(404).json({ error: 'Article not found' });
@@ -138,20 +131,18 @@ exports.createArticle = async (req, res) => {
     // Generate slug from title
     const slug = slugify(title, { lower: true, strict: true });
 
-    const connection = await pool.getConnection();
 
     // Check if slug already exists
-    const [existing] = await connection.query(
+    const [existing] = await pool.query(
       'SELECT id FROM articles WHERE slug = ?',
       [slug]
     );
 
     if (existing.length > 0) {
-      connection.release();
       return res.status(400).json({ error: 'Article with this title already exists' });
     }
 
-    const [result] = await connection.query(
+    const [result] = await pool.query(
       `INSERT INTO articles (title, slug, content, excerpt, author_id, league_id, featured_image, status, published_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
@@ -167,7 +158,6 @@ exports.createArticle = async (req, res) => {
       ]
     );
 
-    connection.release();
 
     res.status(201).json({
       id: result.insertId,
@@ -187,16 +177,14 @@ exports.updateArticle = async (req, res) => {
     const { id } = req.params;
     const { title, content, excerpt, league_id, featured_image, status } = req.body;
 
-    const connection = await pool.getConnection();
 
     // Check if article exists
-    const [articles] = await connection.query(
+    const [articles] = await pool.query(
       'SELECT * FROM articles WHERE id = ?',
       [id]
     );
 
     if (articles.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Article not found' });
     }
 
@@ -208,13 +196,12 @@ exports.updateArticle = async (req, res) => {
       slug = slugify(title, { lower: true, strict: true });
 
       // Check if new slug already exists
-      const [existing] = await connection.query(
+      const [existing] = await pool.query(
         'SELECT id FROM articles WHERE slug = ? AND id != ?',
         [slug, id]
       );
 
       if (existing.length > 0) {
-        connection.release();
         return res.status(400).json({ error: 'Article with this title already exists' });
       }
     }
@@ -254,7 +241,6 @@ exports.updateArticle = async (req, res) => {
     }
 
     if (updateFields.length === 0) {
-      connection.release();
       return res.status(400).json({ error: 'No fields to update' });
     }
 
@@ -262,12 +248,11 @@ exports.updateArticle = async (req, res) => {
     updateValues.push(slug);
     updateValues.push(id);
 
-    await connection.query(
+    await pool.query(
       `UPDATE articles SET ${updateFields.join(', ')} WHERE id = ?`,
       updateValues
     );
 
-    connection.release();
 
     res.json({
       id,
@@ -285,21 +270,18 @@ exports.deleteArticle = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Check if article exists
-    const [articles] = await connection.query(
+    const [articles] = await pool.query(
       'SELECT * FROM articles WHERE id = ?',
       [id]
     );
 
     if (articles.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Article not found' });
     }
 
-    await connection.query('DELETE FROM articles WHERE id = ?', [id]);
-    connection.release();
+    await pool.query('DELETE FROM articles WHERE id = ?', [id]);
 
     res.json({ message: 'Article deleted successfully' });
   } catch (error) {
@@ -315,8 +297,7 @@ exports.getArticlesByLeague = async (req, res) => {
     const { page = 1, limit = 10 } = req.query;
     const offset = (page - 1) * limit;
 
-    const connection = await pool.getConnection();
-    const [articles] = await connection.query(
+    const [articles] = await pool.query(
       `SELECT * FROM articles 
        WHERE league_id = ? AND status = 'published'
        ORDER BY published_at DESC
@@ -324,12 +305,11 @@ exports.getArticlesByLeague = async (req, res) => {
       [league_id, parseInt(limit), offset]
     );
 
-    const [countResult] = await connection.query(
+    const [countResult] = await pool.query(
       'SELECT COUNT(*) as total FROM articles WHERE league_id = ? AND status = ?',
       [league_id, 'published']
     );
 
-    connection.release();
 
     res.json({
       articles,
@@ -358,8 +338,7 @@ exports.searchArticles = async (req, res) => {
     const offset = (page - 1) * limit;
     const searchTerm = `%${q}%`;
 
-    const connection = await pool.getConnection();
-    const [articles] = await connection.query(
+    const [articles] = await pool.query(
       `SELECT * FROM articles 
        WHERE (title LIKE ? OR content LIKE ? OR excerpt LIKE ?) AND status = 'published'
        ORDER BY published_at DESC
@@ -367,13 +346,12 @@ exports.searchArticles = async (req, res) => {
       [searchTerm, searchTerm, searchTerm, parseInt(limit), offset]
     );
 
-    const [countResult] = await connection.query(
+    const [countResult] = await pool.query(
       `SELECT COUNT(*) as total FROM articles 
        WHERE (title LIKE ? OR content LIKE ? OR excerpt LIKE ?) AND status = 'published'`,
       [searchTerm, searchTerm, searchTerm]
     );
 
-    connection.release();
 
     res.json({
       articles,

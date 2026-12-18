@@ -1,61 +1,11 @@
-const pool = require('../config/database');
+const { authPool } = require('../config/database');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../middleware/auth');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your_jwt_secret_key_here';
 const JWT_EXPIRE = process.env.JWT_EXPIRE || '7d';
 
-// Register new admin user
-exports.register = async (req, res) => {
-  try {
-    const { email, password, first_name, last_name, role = 'editor' } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ error: 'Email and password are required' });
-    }
-
-    if (password.length < 6) {
-      return res.status(400).json({ error: 'Password must be at least 6 characters' });
-    }
-
-    const connection = await pool.getConnection();
-
-    // Check if user already exists
-    const [existing] = await connection.query(
-      'SELECT id FROM users WHERE email = ?',
-      [email]
-    );
-
-    if (existing.length > 0) {
-      connection.release();
-      return res.status(400).json({ error: 'User already exists' });
-    }
-
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    // Create user
-    const [result] = await connection.query(
-      `INSERT INTO users (email, password_hash, first_name, last_name, role)
-       VALUES (?, ?, ?, ?, ?)`,
-      [email, hashedPassword, first_name || null, last_name || null, role]
-    );
-
-    connection.release();
-
-    res.status(201).json({
-      id: result.insertId,
-      email,
-      role,
-      message: 'User registered successfully',
-    });
-  } catch (error) {
-    console.error('Error registering user:', error);
-    res.status(500).json({ error: 'Failed to register user' });
-  }
-};
-
-// Login user
+// Login user (against shared Auth database)
 exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -64,16 +14,14 @@ exports.login = async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const connection = await pool.getConnection();
 
-    // Find user
-    const [users] = await connection.query(
-      'SELECT * FROM users WHERE email = ? AND is_active = true',
+    // Find user in Auth database
+    const [users] = await authPool.query(
+      'SELECT * FROM users WHERE email = ? AND is_active = 1',
       [email]
     );
 
     if (users.length === 0) {
-      connection.release();
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
@@ -83,26 +31,23 @@ exports.login = async (req, res) => {
     const passwordMatch = await bcrypt.compare(password, user.password_hash);
 
     if (!passwordMatch) {
-      connection.release();
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    // Update last login
-    await connection.query(
-      'UPDATE users SET last_login = NOW() WHERE id = ?',
-      [user.id]
-    );
 
-    connection.release();
+    // Map Auth roles to Soccer Beacon roles
+    const roleMap = { 'Admin': 'admin', 'Standard': 'editor' };
+    const role = roleMap[user.role] || 'viewer';
 
     // Generate JWT token
     const token = jwt.sign(
       {
         id: user.id,
         email: user.email,
-        role: user.role,
+        role: role,
+        display_name: user.display_name || user.full_name || user.email,
       },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: JWT_EXPIRE }
     );
 
@@ -111,9 +56,9 @@ exports.login = async (req, res) => {
       user: {
         id: user.id,
         email: user.email,
-        first_name: user.first_name,
-        last_name: user.last_name,
-        role: user.role,
+        first_name: user.display_name || user.full_name || '',
+        last_name: '',
+        role: role,
       },
       message: 'Login successful',
     });
@@ -132,23 +77,124 @@ exports.getCurrentUser = async (req, res) => {
       return res.status(401).json({ error: 'Not authenticated' });
     }
 
-    const connection = await pool.getConnection();
 
-    const [users] = await connection.query(
-      'SELECT id, email, first_name, last_name, role, is_active, last_login FROM users WHERE id = ?',
+    const [users] = await authPool.query(
+      'SELECT id, email, display_name, full_name, role, is_active FROM users WHERE id = ?',
       [userId]
     );
 
-    connection.release();
 
     if (users.length === 0) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    res.json(users[0]);
+    const user = users[0];
+    const roleMap = { 'Admin': 'admin', 'Standard': 'editor' };
+
+    res.json({
+      id: user.id,
+      email: user.email,
+      first_name: user.display_name || user.full_name || '',
+      last_name: '',
+      role: roleMap[user.role] || 'viewer',
+      is_active: user.is_active,
+    });
   } catch (error) {
     console.error('Error fetching user:', error);
     res.status(500).json({ error: 'Failed to fetch user' });
+  }
+};
+
+// Verify token
+exports.verifyToken = async (req, res) => {
+  try {
+    const token = req.headers.authorization?.split(' ')[1];
+
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const decoded = jwt.verify(token, getJwtSecret());
+
+    res.json({
+      valid: true,
+      user: decoded,
+    });
+  } catch (error) {
+    res.status(401).json({
+      valid: false,
+      error: 'Invalid or expired token',
+    });
+  }
+};
+
+// Register — creates user in Auth database with site_id=4 (SoccerBeacon)
+exports.register = async (req, res) => {
+  try {
+    const { email, password, display_name } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ error: 'Email and password are required' });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
+
+    // Basic email validation
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Invalid email format' });
+    }
+
+
+    // Check if user already exists
+    const [existing] = await authPool.query(
+      'SELECT id FROM users WHERE email = ?',
+      [email.toLowerCase()]
+    );
+
+    if (existing.length > 0) {
+      return res.status(400).json({ error: 'An account with this email already exists' });
+    }
+
+    // Hash password
+    const bcrypt = require('bcryptjs');
+    const hashedPassword = await bcrypt.hash(password, 12);
+
+    // Create user with site_id=4 (SoccerBeacon)
+    const [result] = await authPool.query(
+      `INSERT INTO users (email, password_hash, display_name, role, site_id, is_active)
+       VALUES (?, ?, ?, 'Standard', 4, 1)`,
+      [email.toLowerCase(), hashedPassword, display_name || null]
+    );
+
+
+    // Generate token so they're logged in immediately
+    const token = jwt.sign(
+      {
+        id: result.insertId,
+        email: email.toLowerCase(),
+        role: 'editor',
+        display_name: display_name || email,
+      },
+      getJwtSecret(),
+      { expiresIn: JWT_EXPIRE }
+    );
+
+    res.status(201).json({
+      token,
+      user: {
+        id: result.insertId,
+        email: email.toLowerCase(),
+        first_name: display_name || '',
+        last_name: '',
+        role: 'editor',
+      },
+      message: 'Account created successfully',
+    });
+  } catch (error) {
+    console.error('Error registering user:', error);
+    res.status(500).json({ error: 'Failed to create account' });
   }
 };
 
@@ -166,70 +212,39 @@ exports.changePassword = async (req, res) => {
       return res.status(400).json({ error: 'Current and new passwords are required' });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({ error: 'New password must be at least 6 characters' });
+    if (newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters' });
     }
 
-    const connection = await pool.getConnection();
 
-    // Get user
-    const [users] = await connection.query(
+    const [users] = await authPool.query(
       'SELECT * FROM users WHERE id = ?',
       [userId]
     );
 
     if (users.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'User not found' });
     }
 
     const user = users[0];
 
-    // Verify current password
     const passwordMatch = await bcrypt.compare(currentPassword, user.password_hash);
 
     if (!passwordMatch) {
-      connection.release();
       return res.status(401).json({ error: 'Current password is incorrect' });
     }
 
-    // Hash new password
     const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-    // Update password
-    await connection.query(
+    await authPool.query(
       'UPDATE users SET password_hash = ? WHERE id = ?',
       [hashedPassword, userId]
     );
 
-    connection.release();
 
     res.json({ message: 'Password changed successfully' });
   } catch (error) {
     console.error('Error changing password:', error);
     res.status(500).json({ error: 'Failed to change password' });
-  }
-};
-
-// Verify token
-exports.verifyToken = async (req, res) => {
-  try {
-    const token = req.headers.authorization?.split(' ')[1];
-
-    if (!token) {
-      return res.status(401).json({ error: 'No token provided' });
-    }
-
-    const decoded = jwt.verify(token, JWT_SECRET);
-
-    res.json({
-      valid: true,
-      user: decoded,
-    });
-  } catch (error) {
-    res.status(401).json({
-      valid: false,
-      error: 'Invalid or expired token',
-    });
   }
 };

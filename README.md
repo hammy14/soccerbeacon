@@ -1,4 +1,4 @@
-# SoccerBeacon - Pitch Passport Sports Management Platform
+# SoccerBeacon - Soccer Beacon Sports Management Platform
 
 A comprehensive sports management platform for managing soccer leagues, teams, players, and matches.
 
@@ -34,11 +34,13 @@ A comprehensive sports management platform for managing soccer leagues, teams, p
 git clone https://github.com/hammy14/soccerbeacon.git
 cd soccerbeacon
 
-# Install dependencies
-npm install
+# Install dependencies for root, backend AND frontend.
+# Plain `npm install` only covers the root — the backend (socket.io, etc.)
+# and frontend (socket.io-client, etc.) each have their own package.json.
+npm run install:all
 
-# Create environment file
-cp .env.example .env
+# Create backend environment file
+cp backend/.env.example backend/.env
 
 # Update .env with your configuration
 # - Database credentials

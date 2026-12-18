@@ -3,34 +3,42 @@ const pool = require('../config/database');
 // Get all teams with optional filtering
 exports.getAllTeams = async (req, res) => {
   try {
-    const { league_id, page = 1, limit = 20 } = req.query;
+    const { league_id, search, page = 1, limit = 20 } = req.query;
     const offset = (page - 1) * limit;
 
-    let query = 'SELECT * FROM teams WHERE 1=1';
+    let query = 'SELECT t.*, l.name AS league_name FROM teams t JOIN leagues l ON t.league_id = l.id WHERE 1=1';
     const params = [];
 
     if (league_id) {
-      query += ' AND league_id = ?';
+      query += ' AND t.league_id = ?';
       params.push(league_id);
     }
 
-    query += ' ORDER BY name ASC LIMIT ? OFFSET ?';
+    if (search) {
+      query += ' AND t.name LIKE ?';
+      params.push(`%${search}%`);
+    }
+
+    query += ' ORDER BY t.name ASC LIMIT ? OFFSET ?';
     params.push(parseInt(limit), offset);
 
-    const connection = await pool.getConnection();
-    const [teams] = await connection.query(query, params);
+    const [teams] = await pool.query(query, params);
 
     // Get total count
-    let countQuery = 'SELECT COUNT(*) as total FROM teams WHERE 1=1';
+    let countQuery = 'SELECT COUNT(*) as total FROM teams t WHERE 1=1';
     const countParams = [];
 
     if (league_id) {
-      countQuery += ' AND league_id = ?';
+      countQuery += ' AND t.league_id = ?';
       countParams.push(league_id);
     }
 
-    const [countResult] = await connection.query(countQuery, countParams);
-    connection.release();
+    if (search) {
+      countQuery += ' AND t.name LIKE ?';
+      countParams.push(`%${search}%`);
+    }
+
+    const [countResult] = await pool.query(countQuery, countParams);
 
     res.json({
       teams,
@@ -52,29 +60,27 @@ exports.getTeamById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Get team
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT * FROM teams WHERE id = ?',
       [id]
     );
 
     if (teams.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Team not found' });
     }
 
     const team = teams[0];
 
     // Get players
-    const [players] = await connection.query(
+    const [players] = await pool.query(
       'SELECT * FROM players WHERE team_id = ? ORDER BY number ASC',
       [id]
     );
 
     // Get recent matches
-    const [matches] = await connection.query(
+    const [matches] = await pool.query(
       `SELECT m.*, 
               ht.name as home_team_name, ht.logo_url as home_logo,
               at.name as away_team_name, at.logo_url as away_logo
@@ -89,7 +95,7 @@ exports.getTeamById = async (req, res) => {
     );
 
     // Get upcoming matches
-    const [upcoming] = await connection.query(
+    const [upcoming] = await pool.query(
       `SELECT m.*, 
               ht.name as home_team_name, ht.logo_url as home_logo,
               at.name as away_team_name, at.logo_url as away_logo
@@ -104,12 +110,11 @@ exports.getTeamById = async (req, res) => {
     );
 
     // Get standings
-    const [standings] = await connection.query(
+    const [standings] = await pool.query(
       'SELECT * FROM standings WHERE team_id = ?',
       [id]
     );
 
-    connection.release();
 
     res.json({
       team,
@@ -133,37 +138,33 @@ exports.createTeam = async (req, res) => {
       return res.status(400).json({ error: 'League ID and name are required' });
     }
 
-    const connection = await pool.getConnection();
 
     // Check if league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT id FROM leagues WHERE id = ?',
       [league_id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(400).json({ error: 'League not found' });
     }
 
     // Check if team already exists in league
-    const [existing] = await connection.query(
+    const [existing] = await pool.query(
       'SELECT id FROM teams WHERE league_id = ? AND name = ?',
       [league_id, name]
     );
 
     if (existing.length > 0) {
-      connection.release();
       return res.status(400).json({ error: 'Team already exists in this league' });
     }
 
-    const [result] = await connection.query(
+    const [result] = await pool.query(
       `INSERT INTO teams (league_id, name, city, founded_year, stadium, description, logo_url)
        VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [league_id, name, city || null, founded_year || null, stadium || null, description || null, logo_url || null]
     );
 
-    connection.release();
 
     res.status(201).json({
       id: result.insertId,
@@ -183,16 +184,14 @@ exports.updateTeam = async (req, res) => {
     const { id } = req.params;
     const { name, city, founded_year, stadium, description, logo_url } = req.body;
 
-    const connection = await pool.getConnection();
 
     // Check if team exists
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT * FROM teams WHERE id = ?',
       [id]
     );
 
     if (teams.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Team not found' });
     }
 
@@ -225,18 +224,16 @@ exports.updateTeam = async (req, res) => {
     }
 
     if (updateFields.length === 0) {
-      connection.release();
       return res.status(400).json({ error: 'No fields to update' });
     }
 
     updateValues.push(id);
 
-    await connection.query(
+    await pool.query(
       `UPDATE teams SET ${updateFields.join(', ')} WHERE id = ?`,
       updateValues
     );
 
-    connection.release();
 
     res.json({
       id,
@@ -253,21 +250,18 @@ exports.deleteTeam = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Check if team exists
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT * FROM teams WHERE id = ?',
       [id]
     );
 
     if (teams.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Team not found' });
     }
 
-    await connection.query('DELETE FROM teams WHERE id = ?', [id]);
-    connection.release();
+    await pool.query('DELETE FROM teams WHERE id = ?', [id]);
 
     res.json({ message: 'Team deleted successfully' });
   } catch (error) {
@@ -281,26 +275,23 @@ exports.getTeamPlayers = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Check if team exists
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT * FROM teams WHERE id = ?',
       [id]
     );
 
     if (teams.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Team not found' });
     }
 
     // Get players
-    const [players] = await connection.query(
+    const [players] = await pool.query(
       'SELECT * FROM players WHERE team_id = ? ORDER BY number ASC',
       [id]
     );
 
-    connection.release();
 
     res.json(players);
   } catch (error) {

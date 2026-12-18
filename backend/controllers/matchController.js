@@ -28,8 +28,7 @@ exports.getAllMatches = async (req, res) => {
     query += ' ORDER BY m.match_date DESC LIMIT ? OFFSET ?';
     params.push(parseInt(limit), offset);
 
-    const connection = await pool.getConnection();
-    const [matches] = await connection.query(query, params);
+    const [matches] = await pool.query(query, params);
 
     // Get total count
     let countQuery = 'SELECT COUNT(*) as total FROM matches WHERE 1=1';
@@ -45,8 +44,7 @@ exports.getAllMatches = async (req, res) => {
       countParams.push(status);
     }
 
-    const [countResult] = await connection.query(countQuery, countParams);
-    connection.release();
+    const [countResult] = await pool.query(countQuery, countParams);
 
     res.json({
       matches,
@@ -68,9 +66,8 @@ exports.getMatchById = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
-    const [matches] = await connection.query(
+    const [matches] = await pool.query(
       `SELECT m.*, 
               ht.name as home_team_name, ht.logo_url as home_logo,
               at.name as away_team_name, at.logo_url as away_logo,
@@ -84,11 +81,9 @@ exports.getMatchById = async (req, res) => {
     );
 
     if (matches.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Match not found' });
     }
 
-    connection.release();
 
     res.json(matches[0]);
   } catch (error) {
@@ -106,37 +101,33 @@ exports.createMatch = async (req, res) => {
       return res.status(400).json({ error: 'League ID, team IDs, and match date are required' });
     }
 
-    const connection = await pool.getConnection();
 
     // Verify league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT id FROM leagues WHERE id = ?',
       [league_id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(400).json({ error: 'League not found' });
     }
 
     // Verify teams exist
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT id FROM teams WHERE id IN (?, ?)',
       [home_team_id, away_team_id]
     );
 
     if (teams.length !== 2) {
-      connection.release();
       return res.status(400).json({ error: 'One or both teams not found' });
     }
 
-    const [result] = await connection.query(
+    const [result] = await pool.query(
       `INSERT INTO matches (league_id, home_team_id, away_team_id, match_date, venue, status)
        VALUES (?, ?, ?, ?, ?, ?)`,
       [league_id, home_team_id, away_team_id, match_date, venue || null, status]
     );
 
-    connection.release();
 
     res.status(201).json({
       id: result.insertId,
@@ -159,16 +150,14 @@ exports.updateMatch = async (req, res) => {
     const { id } = req.params;
     const { home_score, away_score, status, venue, referee, attendance } = req.body;
 
-    const connection = await pool.getConnection();
 
     // Check if match exists
-    const [matches] = await connection.query(
+    const [matches] = await pool.query(
       'SELECT * FROM matches WHERE id = ?',
       [id]
     );
 
     if (matches.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Match not found' });
     }
 
@@ -201,18 +190,16 @@ exports.updateMatch = async (req, res) => {
     }
 
     if (updateFields.length === 0) {
-      connection.release();
       return res.status(400).json({ error: 'No fields to update' });
     }
 
     updateValues.push(id);
 
-    await connection.query(
+    await pool.query(
       `UPDATE matches SET ${updateFields.join(', ')} WHERE id = ?`,
       updateValues
     );
 
-    connection.release();
 
     res.json({
       id,
@@ -229,21 +216,18 @@ exports.deleteMatch = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Check if match exists
-    const [matches] = await connection.query(
+    const [matches] = await pool.query(
       'SELECT * FROM matches WHERE id = ?',
       [id]
     );
 
     if (matches.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Match not found' });
     }
 
-    await connection.query('DELETE FROM matches WHERE id = ?', [id]);
-    connection.release();
+    await pool.query('DELETE FROM matches WHERE id = ?', [id]);
 
     res.json({ message: 'Match deleted successfully' });
   } catch (error) {
@@ -276,8 +260,7 @@ exports.getMatchesByLeague = async (req, res) => {
     query += ' ORDER BY m.match_date DESC LIMIT ? OFFSET ?';
     params.push(parseInt(limit), offset);
 
-    const connection = await pool.getConnection();
-    const [matches] = await connection.query(query, params);
+    const [matches] = await pool.query(query, params);
 
     // Get total count
     let countQuery = 'SELECT COUNT(*) as total FROM matches WHERE league_id = ?';
@@ -288,8 +271,7 @@ exports.getMatchesByLeague = async (req, res) => {
       countParams.push(status);
     }
 
-    const [countResult] = await connection.query(countQuery, countParams);
-    connection.release();
+    const [countResult] = await pool.query(countQuery, countParams);
 
     res.json({
       matches,
@@ -328,9 +310,7 @@ exports.getUpcomingMatches = async (req, res) => {
     query += ' ORDER BY m.match_date ASC LIMIT ?';
     params.push(parseInt(limit));
 
-    const connection = await pool.getConnection();
-    const [matches] = await connection.query(query, params);
-    connection.release();
+    const [matches] = await pool.query(query, params);
 
     res.json(matches);
   } catch (error) {
@@ -361,9 +341,7 @@ exports.getRecentMatches = async (req, res) => {
     query += ' ORDER BY m.match_date DESC LIMIT ?';
     params.push(parseInt(limit));
 
-    const connection = await pool.getConnection();
-    const [matches] = await connection.query(query, params);
-    connection.release();
+    const [matches] = await pool.query(query, params);
 
     res.json(matches);
   } catch (error) {

@@ -4,31 +4,36 @@ const pool = require('../config/database');
 exports.getStandings = async (req, res) => {
   try {
     const { league_id } = req.params;
+    const { season } = req.query;
 
-    const connection = await pool.getConnection();
 
     // Verify league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT * FROM leagues WHERE id = ?',
       [league_id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'League not found' });
     }
 
-    // Get standings
-    const [standings] = await connection.query(
+    // Get standings with optional season filter
+    const where = ['s.league_id = ?'];
+    const params = [league_id];
+    if (season) {
+      where.push('s.season_year = ?');
+      params.push(season);
+    }
+
+    const [standings] = await pool.query(
       `SELECT s.*, t.name as team_name, t.logo_url 
        FROM standings s
        JOIN teams t ON s.team_id = t.id
-       WHERE s.league_id = ?
+       WHERE ${where.join(' AND ')}
        ORDER BY s.position ASC`,
-      [league_id]
+      params
     );
 
-    connection.release();
 
     res.json({
       league: leagues[0],
@@ -45,28 +50,26 @@ exports.updateStandings = async (req, res) => {
   try {
     const { league_id } = req.params;
 
-    const connection = await pool.getConnection();
 
     // Verify league exists
-    const [leagues] = await connection.query(
+    const [leagues] = await pool.query(
       'SELECT * FROM leagues WHERE id = ?',
       [league_id]
     );
 
     if (leagues.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'League not found' });
     }
 
     // Get all teams in league
-    const [teams] = await connection.query(
+    const [teams] = await pool.query(
       'SELECT id FROM teams WHERE league_id = ?',
       [league_id]
     );
 
     // For each team, calculate standings
     for (const team of teams) {
-      const [matches] = await connection.query(
+      const [matches] = await pool.query(
         `SELECT * FROM matches 
          WHERE league_id = ? 
          AND (home_team_id = ? OR away_team_id = ?)
@@ -113,13 +116,13 @@ exports.updateStandings = async (req, res) => {
       const goalDifference = goalsFor - goalsAgainst;
 
       // Update or insert standings
-      const [existing] = await connection.query(
+      const [existing] = await pool.query(
         'SELECT id FROM standings WHERE league_id = ? AND team_id = ?',
         [league_id, team.id]
       );
 
       if (existing.length > 0) {
-        await connection.query(
+        await pool.query(
           `UPDATE standings 
            SET played = ?, won = ?, drawn = ?, lost = ?, 
                goals_for = ?, goals_against = ?, goal_difference = ?, points = ?
@@ -127,7 +130,7 @@ exports.updateStandings = async (req, res) => {
           [played, won, drawn, lost, goalsFor, goalsAgainst, goalDifference, points, league_id, team.id]
         );
       } else {
-        await connection.query(
+        await pool.query(
           `INSERT INTO standings (league_id, team_id, played, won, drawn, lost, goals_for, goals_against, goal_difference, points)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [league_id, team.id, played, won, drawn, lost, goalsFor, goalsAgainst, goalDifference, points]
@@ -136,7 +139,7 @@ exports.updateStandings = async (req, res) => {
     }
 
     // Update positions
-    const [allStandings] = await connection.query(
+    const [allStandings] = await pool.query(
       `SELECT id FROM standings 
        WHERE league_id = ? 
        ORDER BY points DESC, goal_difference DESC, goals_for DESC`,
@@ -144,13 +147,12 @@ exports.updateStandings = async (req, res) => {
     );
 
     for (let i = 0; i < allStandings.length; i++) {
-      await connection.query(
+      await pool.query(
         'UPDATE standings SET position = ? WHERE id = ?',
         [i + 1, allStandings[i].id]
       );
     }
 
-    connection.release();
 
     res.json({
       message: 'Standings updated successfully',
@@ -167,9 +169,8 @@ exports.getTeamStanding = async (req, res) => {
   try {
     const { league_id, team_id } = req.params;
 
-    const connection = await pool.getConnection();
 
-    const [standings] = await connection.query(
+    const [standings] = await pool.query(
       `SELECT s.*, t.name as team_name, t.logo_url 
        FROM standings s
        JOIN teams t ON s.team_id = t.id
@@ -178,11 +179,9 @@ exports.getTeamStanding = async (req, res) => {
     );
 
     if (standings.length === 0) {
-      connection.release();
       return res.status(404).json({ error: 'Standing not found' });
     }
 
-    connection.release();
 
     res.json(standings[0]);
   } catch (error) {
@@ -197,13 +196,11 @@ exports.getTopScorers = async (req, res) => {
     const { league_id } = req.params;
     const { limit = 10 } = req.query;
 
-    const connection = await pool.getConnection();
 
     // This is a placeholder - would need match events table for actual goals
     // For now, return empty array
     const topScorers = [];
 
-    connection.release();
 
     res.json({
       league_id,
