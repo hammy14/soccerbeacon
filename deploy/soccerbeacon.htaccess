@@ -2,6 +2,10 @@
 # Deployed to ~/public_html/.htaccess. Requires mod_rewrite + mod_proxy
 # (standard on cPanel/EasyApache). Same-domain: /api and /socket.io go to the
 # Express backend; everything else goes to the Next.js server.
+# Don't let mod_dir rewrite "/" into "/index.html" before the proxy runs — the
+# Next server owns "/", so the root path must reach it unchanged.
+DirectoryIndex disabled
+
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
