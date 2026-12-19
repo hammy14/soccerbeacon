@@ -4,6 +4,11 @@ const nextConfig = {
   compress: true,
   poweredByHeader: false,
   generateEtags: true,
+
+  // Build a self-contained server bundle for deploying to the VPS (pm2 runs
+  // .next/standalone/server.js). Trace only this frontend dir, not the monorepo.
+  output: 'standalone',
+  outputFileTracingRoot: __dirname,
   
   // Image optimization
   images: {

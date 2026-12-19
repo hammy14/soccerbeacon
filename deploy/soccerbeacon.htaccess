@@ -1,0 +1,32 @@
+# SoccerBeacon docroot .htaccess — reverse-proxy to the two pm2 processes.
+# Deployed to ~/public_html/.htaccess. Requires mod_rewrite + mod_proxy
+# (standard on cPanel/EasyApache). Same-domain: /api and /socket.io go to the
+# Express backend; everything else goes to the Next.js server.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Force HTTPS.
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Let Apache serve ACME / AutoSSL challenges directly (do not proxy).
+RewriteCond %{REQUEST_URI} ^/\.well-known/ [NC]
+RewriteRule ^ - [L]
+
+# API -> Express backend (pm2: soccerbeacon-api, port 5102).
+RewriteCond %{REQUEST_URI} ^/api/ [NC]
+RewriteRule ^api/(.*)$ http://127.0.0.1:5102/api/$1 [P,L]
+
+# socket.io -> backend (HTTP long-poll transport; WS upgrade falls back to poll).
+RewriteCond %{REQUEST_URI} ^/socket\.io/ [NC]
+RewriteRule ^socket\.io/(.*)$ http://127.0.0.1:5102/socket.io/$1 [P,L]
+
+# Everything else -> Next.js server (pm2: soccerbeacon-web, port 3005).
+RewriteRule ^(.*)$ http://127.0.0.1:3005/$1 [P,L]
+</IfModule>
+
+# php -- BEGIN cPanel-generated handler, do not edit
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php82 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit
