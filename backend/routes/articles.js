@@ -1,16 +1,18 @@
 const express = require('express');
 const router = express.Router();
 const articleController = require('../controllers/articleController');
+const { verifyToken, isAdminOrEditor } = require('../middleware/auth');
+const { validateArticle, validatePagination } = require('../middleware/validation');
 
 // Public routes
-router.get('/', articleController.getAllArticles);
+router.get('/', validatePagination, articleController.getAllArticles);
 router.get('/search', articleController.searchArticles);
 router.get('/league/:league_id', articleController.getArticlesByLeague);
 router.get('/:slug', articleController.getArticleBySlug);
 
-// Admin routes (will add auth middleware in Phase 2)
-router.post('/', articleController.createArticle);
-router.put('/:id', articleController.updateArticle);
-router.delete('/:id', articleController.deleteArticle);
+// Admin/editor routes
+router.post('/', verifyToken, isAdminOrEditor, validateArticle, articleController.createArticle);
+router.put('/:id', verifyToken, isAdminOrEditor, articleController.updateArticle);
+router.delete('/:id', verifyToken, isAdminOrEditor, articleController.deleteArticle);
 
 module.exports = router;

@@ -171,13 +171,14 @@ app.get('/api/websocket/stats', (req, res) => {
 });
 
 // ── Error handling ─────────────────────────────────────────────────────────────
-const { errorHandler } = require('./middleware/errorHandler');
-app.use(errorHandler);
-
-// ── 404 handler ────────────────────────────────────────────────────────────────
+// ── 404 handler (after all routes, before the error handler) ───────────────────
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
+
+// ── Error handling (must be the last middleware) ───────────────────────────────
+const { errorHandler } = require('./middleware/errorHandler');
+app.use(errorHandler);
 
 // ── Start server ───────────────────────────────────────────────────────────────
 server.listen(PORT, () => {
