@@ -8,6 +8,8 @@ interface Match {
   id: number;
   home_team_name: string;
   away_team_name: string;
+  home_team_logo?: string;
+  away_team_logo?: string;
   match_date: string;
   status: string;
   home_score?: number;
@@ -24,28 +26,36 @@ interface League {
 export default function MatchesPage() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [leagues, setLeagues] = useState<League[]>([]);
-  const [tab, setTab] = useState<'all' | 'scheduled' | 'finished'>('all');
+  const [tab, setTab] = useState<'all' | 'live' | 'scheduled' | 'finished'>('all');
   const [leagueFilter, setLeagueFilter] = useState('');
   const [loading, setLoading] = useState(true);
+  const [, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
+        setLoading(true);
+        setError(null);
+
         const params: Record<string, string> = { limit: '50' };
         if (tab !== 'all') params.status = tab;
         if (leagueFilter) params.league_id = leagueFilter;
+
         const [matchRes, leagueRes] = await Promise.all([
-          api.get('/matches', { params }),
-          api.get('/leagues'),
+          api.get('/matches', { params }).catch(() => ({ data: [] })),
+          api.get('/leagues').catch(() => ({ data: [] })),
         ]);
-        setMatches(matchRes.data.matches || matchRes.data);
-        setLeagues(leagueRes.data);
+
+        setMatches(matchRes.data.matches || matchRes.data || []);
+        setLeagues(leagueRes.data || []);
       } catch (err) {
-        console.error(err);
+        console.error('Error fetching matches:', err);
+        setError('Failed to load matches');
       } finally {
         setLoading(false);
       }
     };
+
     fetchData();
   }, [tab, leagueFilter]);
 

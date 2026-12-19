@@ -1,0 +1,102 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import api from '@/lib/api';
+
+interface Player {
+  id: number;
+  name: string;
+  position: string;
+  nationality: string;
+  number: number;
+  team_name: string;
+  team_logo: string;
+  league_name: string;
+  photo_url?: string;
+}
+
+export default function PlayersPage() {
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [position, setPosition] = useState('');
+
+  useEffect(() => {
+    const fetchPlayers = async () => {
+      try {
+        const params = new URLSearchParams();
+        if (search) params.set('search', search);
+        if (position) params.set('position', position);
+        const response = await api.get(`/players?${params.toString()}`);
+        setPlayers(response.data.players);
+      } catch (err) {
+        console.error('Error fetching players:', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPlayers();
+  }, [search, position]);
+
+  return (
+    <div>
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+        <div className="container">
+          <h1 className="text-4xl font-bold mb-4">Players</h1>
+          <p className="text-lg">Browse players across all leagues</p>
+        </div>
+      </section>
+
+      <section className="container py-8">
+        <div className="flex flex-wrap gap-4 mb-8">
+          <input
+            type="text"
+            placeholder="Search players..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="px-4 py-2 border rounded-lg flex-1 min-w-[200px]"
+          />
+          <select
+            value={position}
+            onChange={(e) => setPosition(e.target.value)}
+            className="px-4 py-2 border rounded-lg"
+          >
+            <option value="">All Positions</option>
+            <option value="Goalkeeper">Goalkeeper</option>
+            <option value="Defender">Defender</option>
+            <option value="Midfielder">Midfielder</option>
+            <option value="Forward">Forward</option>
+          </select>
+        </div>
+
+        {loading ? (
+          <div className="text-center py-12">Loading players...</div>
+        ) : players.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">No players found.</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {players.map((player) => (
+              <Link key={player.id} href={`/players/${player.id}`}>
+                <div className="card p-4 flex items-center gap-4 hover:shadow-lg transition-shadow cursor-pointer">
+                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-lg font-bold text-gray-500 flex-shrink-0">
+                    {player.photo_url ? (
+                      <img src={player.photo_url} alt={player.name} className="w-12 h-12 rounded-full object-cover" />
+                    ) : (
+                      player.number || '?'
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-bold truncate">{player.name}</h3>
+                    <p className="text-sm text-gray-500">{player.position} · {player.team_name}</p>
+                    <p className="text-xs text-gray-400">{player.nationality}</p>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

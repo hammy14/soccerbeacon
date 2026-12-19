@@ -1,31 +1,44 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import api from '@/lib/api';
+import StructuredDataSchema from '@/components/StructuredDataSchema';
+import { generateCanonical, generateBreadcrumbSchema } from '@/lib/seo';
+import { ArrowLeft, ExternalLink, Trophy, Users, Calendar, Globe } from 'lucide-react';
 
 interface League {
   id: number;
   name: string;
   country: string;
+  confederation: string;
+  level_in_pyramid: number;
+  number_of_teams: number;
+  professional_status: string;
+  founded_year: number;
+  governing_body: string;
+  season_format: string;
+  promotion_relegation_rules: string;
+  current_season_name: string;
+  official_website_url: string;
   logo_url?: string;
   description?: string;
-  founded_year?: number;
 }
 
 interface Team {
   id: number;
   name: string;
-  country?: string;
   logo_url?: string;
+  founded_year?: number;
 }
 
 interface Standing {
   id: number;
+  position: number;
   team_id: number;
   team_name: string;
-  position: number;
+  logo_url?: string;
   played: number;
   won: number;
   drawn: number;
@@ -36,148 +49,442 @@ interface Standing {
   points: number;
 }
 
-export default function LeagueDetailsPage() {
+export default function LeagueDetailPage() {
   const params = useParams();
-  const id = params.id as string;
+  const leagueId = params.id as string;
 
   const [league, setLeague] = useState<League | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [standings, setStandings] = useState<Standing[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'standings' | 'teams'>('standings');
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchLeagueData = async () => {
       try {
+        setLoading(true);
+        setError(null);
+
         const [leagueRes, teamsRes, standingsRes] = await Promise.all([
-          api.get(`/leagues/${id}`),
-          api.get(`/leagues/${id}/teams`),
-          api.get(`/standings/league/${id}`),
+          api.get(`/leagues/${leagueId}`),
+          api.get(`/leagues/${leagueId}/teams`),
+          api.get(`/leagues/${leagueId}/standings`),
         ]);
 
-        setLeague(leagueRes.data.league || leagueRes.data);
-        setTeams(teamsRes.data.teams || teamsRes.data);
-        setStandings(standingsRes.data.standings || standingsRes.data);
+        setLeague(leagueRes.data.league);
+        setTeams(teamsRes.data);
+        setStandings(standingsRes.data);
       } catch (err) {
-        console.error('Error fetching league details:', err);
-        setError('Failed to load league details');
+        setError('Failed to fetch league details');
+        console.error(err);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchData();
-  }, [id]);
+    if (leagueId) {
+      fetchLeagueData();
+    }
+  }, [leagueId]);
 
   if (loading) {
     return (
-      <div className="container py-12">
-        <div className="text-center">Loading league details...</div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading league details...</p>
+        </div>
       </div>
     );
   }
 
   if (error || !league) {
     return (
-      <div className="container py-12">
-        <div className="text-center text-red-600">{error || 'League not found'}</div>
-        <div className="text-center mt-4">
-          <Link href="/leagues" className="btn btn-primary">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="container py-12">
+          <Link
+            href="/leagues"
+            className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-6"
+          >
+            <ArrowLeft className="w-4 h-4" />
             Back to Leagues
           </Link>
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-red-800 dark:text-red-200">
+            {error || 'League not found'}
+          </div>
         </div>
       </div>
     );
   }
 
+  // SEO metadata
+  const seoDescription = `${league.name} standings, teams, fixtures and results. Follow ${league.country} football league on Soccer Beacon.`;
+  const canonicalUrl = generateCanonical(`/leagues/${leagueId}`);
+  const breadcrumbs = [
+    { name: 'Home', url: generateCanonical('/') },
+    { name: 'Leagues', url: generateCanonical('/leagues') },
+    { name: league.name, url: canonicalUrl },
+  ];
+
   return (
-    <div>
-      {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <StructuredDataSchema data={generateBreadcrumbSchema(breadcrumbs)} />
+      <StructuredDataSchema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'SportsOrganization',
+          name: league.name,
+          url: canonicalUrl,
+          image: league.logo_url,
+          description: seoDescription,
+          location: {
+            '@type': 'Place',
+            name: league.country,
+          },
+          sport: 'Soccer',
+        }}
+      />
+      {/* Header */}
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-8">
         <div className="container">
-          <Link href="/leagues" className="text-blue-200 hover:text-white mb-4 inline-block">
-            ← Back to Leagues
+          <Link
+            href="/leagues"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4 transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Leagues
           </Link>
-          <h1 className="text-4xl font-bold mb-2">{league.name}</h1>
-          <p className="text-lg">{league.country}</p>
-          {league.founded_year && (
-            <p className="text-blue-200">Founded: {league.founded_year}</p>
-          )}
+
+          <div className="flex items-start gap-6">
+            {league.logo_url && (
+              <img
+                src={league.logo_url}
+                alt={league.name}
+                className="h-24 w-24 object-contain bg-white/10 rounded-lg p-2"
+              />
+            )}
+            <div className="flex-1">
+              <h1 className="text-4xl font-bold mb-2">{league.name}</h1>
+              <p className="text-blue-100 text-lg">{league.country}</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Standings Section */}
-      {standings.length > 0 && (
-        <section className="container py-16">
-          <h2 className="text-3xl font-bold mb-8">Standings</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-gray-100">
-                  <th className="border p-3 text-left">Position</th>
-                  <th className="border p-3 text-left">Team</th>
-                  <th className="border p-3 text-center">Played</th>
-                  <th className="border p-3 text-center">Won</th>
-                  <th className="border p-3 text-center">Drawn</th>
-                  <th className="border p-3 text-center">Lost</th>
-                  <th className="border p-3 text-center">GF</th>
-                  <th className="border p-3 text-center">GA</th>
-                  <th className="border p-3 text-center">GD</th>
-                  <th className="border p-3 text-center font-bold">Points</th>
-                </tr>
-              </thead>
-              <tbody>
-                {standings.map((standing) => (
-                  <tr key={standing.id} className="border-b hover:bg-gray-50">
-                    <td className="border p-3 font-bold">{standing.position}</td>
-                    <td className="border p-3">
-                      <Link href={`/teams/${standing.team_id}`} className="text-blue-600 hover:underline">
-                        {standing.team_name}
-                      </Link>
-                    </td>
-                    <td className="border p-3 text-center">{standing.played}</td>
-                    <td className="border p-3 text-center text-green-600">{standing.won}</td>
-                    <td className="border p-3 text-center text-yellow-600">{standing.drawn}</td>
-                    <td className="border p-3 text-center text-red-600">{standing.lost}</td>
-                    <td className="border p-3 text-center">{standing.goals_for}</td>
-                    <td className="border p-3 text-center">{standing.goals_against}</td>
-                    <td className="border p-3 text-center">{standing.goal_difference}</td>
-                    <td className="border p-3 text-center font-bold bg-blue-50">{standing.points}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+      {/* League Info Cards */}
+      <section className="container py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+            <div className="flex items-center gap-3 mb-2">
+              <Globe className="w-5 h-5 text-blue-600" />
+              <span className="text-sm text-gray-600 dark:text-gray-400">Confederation</span>
+            </div>
+            <p className="text-xl font-bold text-gray-900 dark:text-white">
+              {league.confederation}
+            </p>
           </div>
-        </section>
-      )}
 
-      {/* Teams Section */}
-      {teams.length > 0 && (
-        <section className="bg-gray-100 py-16">
-          <div className="container">
-            <h2 className="text-3xl font-bold mb-8">Teams</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {teams.map((team) => (
-                <Link key={team.id} href={`/teams/${team.id}`}>
-                  <div className="card p-6 text-center cursor-pointer hover:shadow-lg transition">
-                    {team.logo_url && (
-                      <img
-                        src={team.logo_url}
-                        alt={team.name}
-                        className="w-16 h-16 mx-auto mb-4 object-contain"
-                      />
-                    )}
-                    <h3 className="font-bold text-lg">{team.name}</h3>
-                    {team.country && (
-                      <p className="text-gray-600 text-sm">{team.country}</p>
-                    )}
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+            <div className="flex items-center gap-3 mb-2">
+              <Trophy className="w-5 h-5 text-blue-600" />
+              <span className="text-sm text-gray-600 dark:text-gray-400">League Level</span>
+            </div>
+            <p className="text-xl font-bold text-gray-900 dark:text-white">
+              Tier {league.level_in_pyramid}
+            </p>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+            <div className="flex items-center gap-3 mb-2">
+              <Users className="w-5 h-5 text-blue-600" />
+              <span className="text-sm text-gray-600 dark:text-gray-400">Teams</span>
+            </div>
+            <p className="text-xl font-bold text-gray-900 dark:text-white">
+              {league.number_of_teams || 'N/A'}
+            </p>
+          </div>
+
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+            <div className="flex items-center gap-3 mb-2">
+              <Calendar className="w-5 h-5 text-blue-600" />
+              <span className="text-sm text-gray-600 dark:text-gray-400">Founded</span>
+            </div>
+            <p className="text-xl font-bold text-gray-900 dark:text-white">
+              {league.founded_year || 'N/A'}
+            </p>
+          </div>
+        </div>
+
+        {/* League Details */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+          <div className="lg:col-span-2">
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+                League Information
+              </h2>
+
+              <div className="space-y-4">
+                {league.description && (
+                  <div>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                      Description
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400">{league.description}</p>
                   </div>
-                </Link>
-              ))}
+                )}
+
+                <div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                    Governing Body
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    {league.governing_body || 'N/A'}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                    Professional Status
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    {league.professional_status === 'fully_professional'
+                      ? 'Fully Professional'
+                      : league.professional_status === 'semi_professional'
+                      ? 'Semi-Professional'
+                      : 'Amateur'}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                    Season Format
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    {league.season_format || 'N/A'}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                    Promotion & Relegation
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    {league.promotion_relegation_rules || 'N/A'}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                    Current Season
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    {league.current_season_name || 'N/A'}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
-        </section>
-      )}
+
+          {/* Sidebar */}
+          <div>
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">
+                Quick Links
+              </h3>
+
+              {league.official_website_url && (
+                <a
+                  href={league.official_website_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-4"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                  Official Website
+                </a>
+              )}
+
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 text-sm text-blue-900 dark:text-blue-200">
+                <p className="font-semibold mb-2">League Stats</p>
+                <ul className="space-y-1">
+                  <li>Teams: {league.number_of_teams || 'N/A'}</li>
+                  <li>Founded: {league.founded_year || 'N/A'}</li>
+                  <li>Level: Tier {league.level_in_pyramid}</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+          <div className="border-b border-gray-200 dark:border-gray-700">
+            <div className="flex">
+              <button
+                onClick={() => setActiveTab('standings')}
+                className={`flex-1 px-6 py-4 font-semibold transition ${
+                  activeTab === 'standings'
+                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                Standings
+              </button>
+              <button
+                onClick={() => setActiveTab('teams')}
+                className={`flex-1 px-6 py-4 font-semibold transition ${
+                  activeTab === 'teams'
+                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                Teams ({teams.length})
+              </button>
+            </div>
+          </div>
+
+          <div className="p-6">
+            {activeTab === 'standings' && (
+              <div>
+                {standings.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-200 dark:border-gray-700">
+                          <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            Pos
+                          </th>
+                          <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            Team
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            P
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            W
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            D
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            L
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            GF
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            GA
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            GD
+                          </th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                            Pts
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {standings.map((standing, index) => (
+                          <tr
+                            key={standing.id}
+                            className={`border-b border-gray-200 dark:border-gray-700 ${
+                              index % 2 === 0
+                                ? 'bg-gray-50 dark:bg-gray-700/50'
+                                : 'bg-white dark:bg-gray-800'
+                            }`}
+                          >
+                            <td className="py-3 px-4 font-semibold text-gray-900 dark:text-white">
+                              {standing.position}
+                            </td>
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-2">
+                                {standing.logo_url && (
+                                  <img
+                                    src={standing.logo_url}
+                                    alt={standing.team_name}
+                                    className="h-6 w-6 object-contain"
+                                  />
+                                )}
+                                <span className="text-gray-900 dark:text-white font-medium">
+                                  {standing.team_name}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="text-center py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {standing.played}
+                            </td>
+                            <td className="text-center py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {standing.won}
+                            </td>
+                            <td className="text-center py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {standing.drawn}
+                            </td>
+                            <td className="text-center py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {standing.lost}
+                            </td>
+                            <td className="text-center py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {standing.goals_for}
+                            </td>
+                            <td className="text-center py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {standing.goals_against}
+                            </td>
+                            <td className="text-center py-3 px-4 text-gray-600 dark:text-gray-400">
+                              {standing.goal_difference}
+                            </td>
+                            <td className="text-center py-3 px-4 font-bold text-gray-900 dark:text-white">
+                              {standing.points}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400">No standings available</p>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'teams' && (
+              <div>
+                {teams.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {teams.map((team) => (
+                      <div
+                        key={team.id}
+                        className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition"
+                      >
+                        <div className="flex items-start gap-3">
+                          {team.logo_url && (
+                            <img
+                              src={team.logo_url}
+                              alt={team.name}
+                              className="h-12 w-12 object-contain"
+                            />
+                          )}
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900 dark:text-white">
+                              {team.name}
+                            </h4>
+                            {team.founded_year && (
+                              <p className="text-sm text-gray-600 dark:text-gray-400">
+                                Founded {team.founded_year}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400">No teams available</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

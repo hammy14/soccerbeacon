@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Logo from './Logo';
 
 export default function Footer() {
   return (
@@ -6,7 +7,9 @@ export default function Footer() {
       <div className="container">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div>
-            <h3 className="text-lg font-bold mb-4">Pitch Passport</h3>
+            <div className="mb-4">
+              <Logo width={160} height={38} variant="full" theme="dark" />
+            </div>
             <p className="text-gray-400">
               Your source for global football news, standings, and analysis
             </p>
@@ -92,7 +95,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-          <p>&copy; 2024 Pitch Passport. All rights reserved.</p>
+          <p>&copy; 2026 Soccer Beacon. All rights reserved.</p>
         </div>
       </div>
     </footer>

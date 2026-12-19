@@ -5,12 +5,12 @@ import Footer from '@/components/Footer';
 import Analytics from '@/components/Analytics';
 
 export const metadata: Metadata = {
-  title: 'Pitch Passport - Global Football Coverage & Analysis',
+  title: 'Soccer Beacon - Global Football Coverage & Analysis',
   description: 'Your source for global football news, standings, analysis, and insights from Premier League, La Liga, Serie A, MLS, and Champions League.',
   keywords: ['football', 'soccer', 'Premier League', 'La Liga', 'Serie A', 'MLS', 'Champions League', 'standings', 'matches', 'news'],
-  authors: [{ name: 'Pitch Passport' }],
-  creator: 'Pitch Passport',
-  publisher: 'Pitch Passport',
+  authors: [{ name: 'Soccer Beacon' }],
+  creator: 'Soccer Beacon',
+  publisher: 'Soccer Beacon',
   formatDetection: {
     email: false,
     telephone: false,
@@ -19,25 +19,25 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://pitchpassport.com',
-    siteName: 'Pitch Passport',
-    title: 'Pitch Passport - Global Football Coverage & Analysis',
+    url: 'https://soccerbeacon.com',
+    siteName: 'Soccer Beacon',
+    title: 'Soccer Beacon - Global Football Coverage & Analysis',
     description: 'Your source for global football news, standings, analysis, and insights from Premier League, La Liga, Serie A, MLS, and Champions League.',
     images: [
       {
-        url: 'https://pitchpassport.com/og-image.jpg',
+        url: 'https://soccerbeacon.com/og-image.jpg',
         width: 1200,
         height: 630,
-        alt: 'Pitch Passport - Global Football Coverage',
+        alt: 'Soccer Beacon - Global Football Coverage',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Pitch Passport - Global Football Coverage & Analysis',
+    title: 'Soccer Beacon - Global Football Coverage & Analysis',
     description: 'Your source for global football news, standings, analysis, and insights from Premier League, La Liga, Serie A, MLS, and Champions League.',
-    images: ['https://pitchpassport.com/og-image.jpg'],
-    creator: '@pitchpassport',
+    images: ['https://soccerbeacon.com/og-image.jpg'],
+    creator: '@soccerbeacon',
   },
   robots: {
     index: true,
@@ -51,9 +51,12 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: 'https://pitchpassport.com',
+    canonical: 'https://soccerbeacon.com',
   },
 };
+
+import { ThemeProvider } from '@/components/ThemeProvider';
+import { ToastProvider } from '@/components/Toast';
 
 export default function RootLayout({
   children,
@@ -61,20 +64,25 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/favicon.svg" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#1e40af" />
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.theme==='dark'||(!localStorage.theme&&window.matchMedia('(prefers-color-scheme:dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}` }} />
       </head>
-      <body className="bg-gray-50">
-        <Analytics />
-        <Header />
-        <main className="min-h-screen">{children}</main>
-        <Footer />
+      <body className="bg-gray-50 dark:bg-gray-900 dark:text-gray-100 transition-colors">
+        <ThemeProvider>
+          <ToastProvider>
+            <Analytics />
+            <Header />
+            <main className="min-h-screen">{children}</main>
+            <Footer />
+          </ToastProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

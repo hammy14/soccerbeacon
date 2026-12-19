@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import ShareButtons from '@/components/ShareButtons';
+import Comments from '@/components/Comments';
 
 interface Article {
   id: number;
@@ -107,22 +109,28 @@ export default function ArticleDetailsPage() {
 
           {/* Article Meta */}
           <div className="mt-12 pt-8 border-t">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 {article.author && (
-                  <p className="text-gray-600">
+                  <p className="text-gray-600 dark:text-gray-400">
                     Written by <span className="font-bold">{article.author}</span>
                   </p>
                 )}
-                <p className="text-gray-600">
+                <p className="text-gray-600 dark:text-gray-400">
                   Published on {publishDate.toLocaleDateString()}
                 </p>
+                <div className="mt-3">
+                  <ShareButtons title={article.title} description={article.excerpt} />
+                </div>
               </div>
               <Link href="/articles" className="btn btn-primary">
                 Read More Articles
               </Link>
             </div>
           </div>
+
+          {/* Comments Section */}
+          <Comments articleId={article.id} />
         </div>
       </section>
     </div>

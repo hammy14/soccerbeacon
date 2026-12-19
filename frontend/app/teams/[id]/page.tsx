@@ -4,14 +4,29 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import { ArrowLeft, Users, Trophy, Calendar, MapPin } from 'lucide-react';
 
 interface Team {
   id: number;
   name: string;
   country?: string;
+  city?: string;
   logo_url?: string;
   founded_year?: number;
   league_id?: number;
+  stadium_name?: string;
+  stadium_capacity?: number;
+  description?: string;
+}
+
+interface Player {
+  id: number;
+  name: string;
+  position: string;
+  number?: number;
+  nationality?: string;
+  date_of_birth?: string;
+  photo_url?: string;
 }
 
 interface Match {
@@ -26,26 +41,46 @@ interface Match {
   away_score?: number;
 }
 
+interface TeamStats {
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goals_for: number;
+  goals_against: number;
+  points: number;
+}
+
 export default function TeamDetailsPage() {
   const params = useParams();
   const id = params.id as string;
 
   const [team, setTeam] = useState<Team | null>(null);
+  const [players, setPlayers] = useState<Player[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
+  const [stats, setStats] = useState<TeamStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'matches' | 'roster' | 'stats'>('matches');
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [teamRes, matchesRes] = await Promise.all([
-          api.get(`/teams/${id}`),
-          api.get(`/matches?limit=10`),
+        setLoading(true);
+        setError(null);
+
+        const [teamRes, playersRes, matchesRes, statsRes] = await Promise.all([
+          api.get(`/teams/${id}`).catch(() => ({ data: {} })),
+          api.get(`/teams/${id}/players`).catch(() => ({ data: [] })),
+          api.get(`/matches?team_id=${id}&limit=10`).catch(() => ({ data: [] })),
+          api.get(`/teams/${id}/stats`).catch(() => ({ data: {} })),
         ]);
 
         setTeam(teamRes.data.team || teamRes.data);
-        const allMatches = matchesRes.data.matches || matchesRes.data;
+        setPlayers(playersRes.data || []);
+        const allMatches = matchesRes.data.matches || matchesRes.data || [];
         setMatches(allMatches.filter((m: Match) => m.home_team_id === Number(id) || m.away_team_id === Number(id)));
+        setStats(statsRes.data || null);
       } catch (err) {
         console.error('Error fetching team details:', err);
         setError('Failed to load team details');
@@ -54,102 +89,304 @@ export default function TeamDetailsPage() {
       }
     };
 
-    fetchData();
+    if (id) {
+      fetchData();
+    }
   }, [id]);
 
   if (loading) {
     return (
-      <div className="container py-12">
-        <div className="text-center">Loading team details...</div>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading team details...</p>
+        </div>
       </div>
     );
   }
 
   if (error || !team) {
     return (
-      <div className="container py-12">
-        <div className="text-center text-red-600">{error || 'Team not found'}</div>
-        <div className="text-center mt-4">
-          <Link href="/teams" className="btn btn-primary">
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+        <div className="container py-12">
+          <Link
+            href="/teams"
+            className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-6"
+          >
+            <ArrowLeft className="w-4 h-4" />
             Back to Teams
           </Link>
+          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-red-800 dark:text-red-200">
+            {error || 'Team not found'}
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div>
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-12">
         <div className="container">
-          <Link href="/teams" className="text-blue-200 hover:text-white mb-4 inline-block">
-            ← Back to Teams
+          <Link
+            href="/teams"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4 transition"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Teams
           </Link>
-          <div className="flex items-center gap-6">
+          <div className="flex items-start gap-6">
             {team.logo_url && (
               <img
                 src={team.logo_url}
                 alt={team.name}
-                className="w-24 h-24 object-contain"
+                className="h-24 w-24 object-contain bg-white/10 rounded-lg p-2"
               />
             )}
-            <div>
+            <div className="flex-1">
               <h1 className="text-4xl font-bold mb-2">{team.name}</h1>
-              {team.country && (
-                <p className="text-lg">{team.country}</p>
+              {team.city && (
+                <p className="text-blue-100 flex items-center gap-2">
+                  <MapPin className="w-4 h-4" />
+                  {team.city}, {team.country}
+                </p>
               )}
               {team.founded_year && (
-                <p className="text-blue-200">Founded: {team.founded_year}</p>
+                <p className="text-blue-100 flex items-center gap-2 mt-1">
+                  <Calendar className="w-4 h-4" />
+                  Founded {team.founded_year}
+                </p>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Matches Section */}
-      {matches.length > 0 && (
-        <section className="container py-16">
-          <h2 className="text-3xl font-bold mb-8">Recent Matches</h2>
-          <div className="space-y-4">
-            {matches.map((match) => (
-              <Link key={match.id} href={`/matches/${match.id}`}>
-                <div className="card p-6 hover:shadow-lg transition cursor-pointer">
-                  <div className="flex items-center justify-between">
-                    <div className="flex-1">
-                      <p className="text-sm text-gray-600 mb-2">
-                        {new Date(match.match_date).toLocaleDateString()}
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 text-right pr-4">
-                          <p className="font-bold">{match.home_team_name}</p>
-                        </div>
-                        <div className="text-center px-4">
-                          {match.status === 'finished' ? (
-                            <div className="text-2xl font-bold">
-                              {match.home_score} - {match.away_score}
-                            </div>
-                          ) : (
-                            <div className="text-gray-600">vs</div>
-                          )}
-                        </div>
-                        <div className="flex-1 text-left pl-4">
-                          <p className="font-bold">{match.away_team_name}</p>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="ml-4">
-                      <span className="badge badge-primary">
-                        {match.status}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
+      {/* Team Info Cards */}
+      <section className="container py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {team.stadium_name && (
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+              <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Stadium</p>
+              <p className="font-bold text-gray-900 dark:text-white">{team.stadium_name}</p>
+              {team.stadium_capacity && (
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
+                  Capacity: {team.stadium_capacity.toLocaleString()}
+                </p>
+              )}
+            </div>
+          )}
+
+          {stats && (
+            <>
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Matches Played</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.played}</p>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Points</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">{stats.points}</p>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
+                <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Goal Difference</p>
+                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                  {stats.goals_for - stats.goals_against}
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* Team Description */}
+      {team.description && (
+        <section className="container py-8">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">About</h2>
+            <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{team.description}</p>
           </div>
         </section>
       )}
+
+      {/* Tabs */}
+      <section className="container py-8">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+          <div className="border-b border-gray-200 dark:border-gray-700">
+            <div className="flex">
+              <button
+                onClick={() => setActiveTab('matches')}
+                className={`flex-1 px-6 py-4 font-semibold transition flex items-center justify-center gap-2 ${
+                  activeTab === 'matches'
+                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                <Trophy className="w-4 h-4" />
+                Matches ({matches.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('roster')}
+                className={`flex-1 px-6 py-4 font-semibold transition flex items-center justify-center gap-2 ${
+                  activeTab === 'roster'
+                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                Roster ({players.length})
+              </button>
+              {stats && (
+                <button
+                  onClick={() => setActiveTab('stats')}
+                  className={`flex-1 px-6 py-4 font-semibold transition ${
+                    activeTab === 'stats'
+                      ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                  }`}
+                >
+                  Statistics
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="p-6">
+            {activeTab === 'matches' && (
+              <div>
+                {matches.length > 0 ? (
+                  <div className="space-y-4">
+                    {matches.map((match) => (
+                      <Link key={match.id} href={`/matches/${match.id}`}>
+                        <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition cursor-pointer">
+                          <div className="flex items-center justify-between mb-3">
+                            <p className="text-sm text-gray-600 dark:text-gray-400">
+                              {new Date(match.match_date).toLocaleDateString('en-US', {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric',
+                              })}
+                            </p>
+                            <span className={`text-xs font-semibold px-2 py-1 rounded ${
+                              match.status === 'live'
+                                ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200'
+                                : match.status === 'finished'
+                                ? 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200'
+                                : 'bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                            }`}>
+                              {match.status === 'live' ? '🔴 LIVE' : match.status === 'finished' ? 'Finished' : 'Upcoming'}
+                            </span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="flex-1 text-right pr-4">
+                              <p className="font-bold text-gray-900 dark:text-white">{match.home_team_name}</p>
+                            </div>
+                            <div className="text-center px-4">
+                              {match.status === 'finished' || match.status === 'live' ? (
+                                <div className="text-2xl font-bold text-gray-900 dark:text-white">
+                                  {match.home_score} - {match.away_score}
+                                </div>
+                              ) : (
+                                <div className="text-gray-600 dark:text-gray-400">vs</div>
+                              )}
+                            </div>
+                            <div className="flex-1 text-left pl-4">
+                              <p className="font-bold text-gray-900 dark:text-white">{match.away_team_name}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400">No matches available</p>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'roster' && (
+              <div>
+                {players.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {players.map((player) => (
+                      <Link key={player.id} href={`/players/${player.id}`}>
+                        <div className="border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition cursor-pointer">
+                          <div className="flex items-start gap-3">
+                            {player.photo_url && (
+                              <img
+                                src={player.photo_url}
+                                alt={player.name}
+                                className="h-12 w-12 rounded-full object-cover"
+                              />
+                            )}
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2">
+                                {player.number && (
+                                  <span className="inline-block w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                                    {player.number}
+                                  </span>
+                                )}
+                                <h4 className="font-semibold text-gray-900 dark:text-white">
+                                  {player.name}
+                                </h4>
+                              </div>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">
+                                {player.position}
+                              </p>
+                              {player.nationality && (
+                                <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                                  {player.nationality}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400">No players available</p>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'stats' && stats && (
+              <div>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Wins</p>
+                    <p className="text-2xl font-bold text-green-600 dark:text-green-400">{stats.won}</p>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Draws</p>
+                    <p className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{stats.drawn}</p>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Losses</p>
+                    <p className="text-2xl font-bold text-red-600 dark:text-red-400">{stats.lost}</p>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Goals For</p>
+                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.goals_for}</p>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Goals Against</p>
+                    <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{stats.goals_against}</p>
+                  </div>
+                  <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Goal Difference</p>
+                    <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                      {stats.goals_for - stats.goals_against}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
