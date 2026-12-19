@@ -71,9 +71,48 @@ app.use(cors({
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
-// ── Health check (no rate limit) ───────────────────────────────────────────────
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'Server is running' });
+// ── Health / readiness check (no rate limit) ───────────────────────────────────
+// Returns 200 only when the primary database is reachable; 503 otherwise, with a
+// per-subsystem breakdown for monitoring and the deploy verify step.
+app.get('/api/health', async (req, res) => {
+  const checks = {};
+  let ready = true;
+
+  const pool = require('./config/database');
+  try {
+    await pool.query('SELECT 1');
+    checks.database = 'ok';
+  } catch (err) {
+    checks.database = `error: ${err.code || err.message}`;
+    ready = false;
+  }
+
+  try {
+    await pool.authPool.query('SELECT 1');
+    checks.authDatabase = 'ok';
+  } catch (err) {
+    checks.authDatabase = `error: ${err.code || err.message}`;
+  }
+
+  try {
+    const fd = require('./services/footballDataApi');
+    checks.footballData = { configured: fd.isConfigured(), rateLimit: fd.getRateLimitStatus() };
+  } catch { checks.footballData = 'unavailable'; }
+
+  try {
+    checks.scheduler = require('./services/scheduler').getSchedulerStatus();
+  } catch { checks.scheduler = 'unavailable'; }
+
+  try {
+    checks.liveScores = require('./services/liveScores').getStatus();
+  } catch { checks.liveScores = 'unavailable'; }
+
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'OK' : 'DEGRADED',
+    uptime: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+    checks,
+  });
 });
 
 // ── Apply rate limiters ────────────────────────────────────────────────────────
@@ -92,6 +131,23 @@ app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customSiteTitle: 'Soccer Beacon API Docs',
 }));
 app.get('/api/docs.json', (req, res) => res.json(swaggerSpec));
+
+// ── Cache-Control for public GET reads ─────────────────────────────────────────
+// Enables browser/CDN caching. Live-ish data gets a short TTL, reference data a
+// longer one; user-specific and operational paths are never cached. (The SPA is
+// client-rendered, so this API-layer caching is the effective caching lever.)
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+  const p = req.path;
+  if (/^\/api\/(auth|notifications|analytics|football-data|websocket)/.test(p) || p.includes('/admin')) {
+    res.set('Cache-Control', 'no-store');
+  } else if (/^\/api\/(matches|standings|leaderboards)/.test(p)) {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
+  } else if (/^\/api\/(leagues|competitions|teams|players|articles|comments)/.test(p)) {
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+  }
+  next();
+});
 
 // ── Routes ─────────────────────────────────────────────────────────────────────
 app.use('/api/articles', require('./routes/articles'));

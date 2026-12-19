@@ -12,16 +12,14 @@ const pool = require('../config/database');
  */
 async function generateSitemap() {
   try {
-    const connection = await pool.getConnection();
 
     // Fetch all public pages
-    const [leagues] = await connection.query('SELECT id, updated_at FROM leagues LIMIT 1000');
-    const [teams] = await connection.query('SELECT id, updated_at FROM teams LIMIT 5000');
-    const [players] = await connection.query('SELECT id, updated_at FROM players LIMIT 10000');
-    const [matches] = await connection.query('SELECT id, match_date FROM matches WHERE status IN ("finished", "live") LIMIT 5000');
-    const [articles] = await connection.query('SELECT id, published_at FROM articles WHERE status = "published" LIMIT 1000');
+    const [leagues] = await pool.query('SELECT id, updated_at FROM leagues LIMIT 1000');
+    const [teams] = await pool.query('SELECT id, updated_at FROM teams LIMIT 5000');
+    const [players] = await pool.query('SELECT id, updated_at FROM players LIMIT 10000');
+    const [matches] = await pool.query('SELECT id, match_date FROM matches WHERE status IN ("finished", "live") LIMIT 5000');
+    const [articles] = await pool.query('SELECT id, published_at FROM articles WHERE status = "published" LIMIT 1000');
 
-    connection.release();
 
     // Build sitemap XML
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -130,15 +128,13 @@ router.get('/sitemap.xml', async (req, res) => {
  */
 router.get('/sitemap/stats', async (req, res) => {
   try {
-    const connection = await pool.getConnection();
 
-    const [leagueCount] = await connection.query('SELECT COUNT(*) as count FROM leagues');
-    const [teamCount] = await connection.query('SELECT COUNT(*) as count FROM teams');
-    const [playerCount] = await connection.query('SELECT COUNT(*) as count FROM players');
-    const [matchCount] = await connection.query('SELECT COUNT(*) as count FROM matches WHERE status IN ("finished", "live")');
-    const [articleCount] = await connection.query('SELECT COUNT(*) as count FROM articles WHERE status = "published"');
+    const [leagueCount] = await pool.query('SELECT COUNT(*) as count FROM leagues');
+    const [teamCount] = await pool.query('SELECT COUNT(*) as count FROM teams');
+    const [playerCount] = await pool.query('SELECT COUNT(*) as count FROM players');
+    const [matchCount] = await pool.query('SELECT COUNT(*) as count FROM matches WHERE status IN ("finished", "live")');
+    const [articleCount] = await pool.query('SELECT COUNT(*) as count FROM articles WHERE status = "published"');
 
-    connection.release();
 
     res.json({
       staticPages: 9,
