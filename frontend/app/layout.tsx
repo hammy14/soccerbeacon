@@ -5,7 +5,11 @@ import Footer from '@/components/Footer';
 import Analytics from '@/components/Analytics';
 
 export const metadata: Metadata = {
-  title: 'Soccer Beacon - Global Football Coverage & Analysis',
+  metadataBase: new URL('https://soccerbeacon.com'),
+  title: {
+    default: 'Soccer Beacon - Global Football Coverage & Analysis',
+    template: '%s · Soccer Beacon',
+  },
   description: 'Your source for global football news, standings, analysis, and insights from Premier League, La Liga, Serie A, MLS, and Champions League.',
   keywords: ['football', 'soccer', 'Premier League', 'La Liga', 'Serie A', 'MLS', 'Champions League', 'standings', 'matches', 'news'],
   authors: [{ name: 'Soccer Beacon' }],
