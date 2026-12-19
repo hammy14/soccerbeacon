@@ -69,7 +69,7 @@ export default function Home() {
           api.get('/standings?limit=10').catch(() => ({ data: [] })),
         ]);
 
-        setLeagues(leaguesRes.data || []);
+        setLeagues(leaguesRes.data?.data ?? leaguesRes.data ?? []);
         setArticles(articlesRes.data?.articles || []);
         setTodayMatches(todayRes.data || []);
         setUpcomingMatches(upcomingRes.data || []);

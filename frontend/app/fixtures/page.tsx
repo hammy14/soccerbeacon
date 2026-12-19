@@ -55,7 +55,7 @@ export default function FixturesPage() {
         ]);
 
         setMatches(matchesRes.data.matches || matchesRes.data || []);
-        setLeagues(leaguesRes.data || []);
+        setLeagues(leaguesRes.data?.data ?? leaguesRes.data ?? []);
       } catch (err) {
         console.error('Error fetching fixtures:', err);
         setError('Failed to load fixtures');

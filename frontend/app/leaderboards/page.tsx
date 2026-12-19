@@ -64,18 +64,16 @@ export default function LeaderboardsPage() {
         if (selectedLeague) params.league_id = selectedLeague;
         if (selectedSeason) params.season_id = selectedSeason;
 
-        const [scorersRes, assistersRes, cleanSheetsRes, leaguesRes, seasonsRes] = await Promise.all([
+        const [scorersRes, assistersRes, leaguesRes, seasonsRes] = await Promise.all([
           api.get('/leaderboards/top-scorers', { params }).catch(() => ({ data: [] })),
           api.get('/leaderboards/top-assists', { params }).catch(() => ({ data: [] })),
-          api.get('/leaderboards/clean-sheets', { params }).catch(() => ({ data: [] })),
           api.get('/leagues').catch(() => ({ data: [] })),
           api.get('/seasons').catch(() => ({ data: [] })),
         ]);
 
         setTopScorers(scorersRes.data || []);
         setTopAssisters(assistersRes.data || []);
-        setCleanSheetLeaders(cleanSheetsRes.data || []);
-        setLeagues(leaguesRes.data || []);
+        setLeagues(leaguesRes.data?.data ?? leaguesRes.data ?? []);
         setSeasons(seasonsRes.data || []);
       } catch (err) {
         console.error('Error fetching leaderboards:', err);
@@ -160,7 +158,7 @@ export default function LeaderboardsPage() {
       {/* Tabs */}
       <section className="container py-8">
         <div className="flex gap-2 mb-8 border-b">
-          {(['scorers', 'assists', 'cleansheets'] as const).map((tab) => (
+          {(['scorers', 'assists'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -172,7 +170,6 @@ export default function LeaderboardsPage() {
             >
               {tab === 'scorers' && '⚽ Top Scorers'}
               {tab === 'assists' && '🎯 Top Assists'}
-              {tab === 'cleansheets' && '🛡️ Clean Sheets'}
             </button>
           ))}
         </div>

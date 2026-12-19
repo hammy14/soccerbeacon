@@ -36,7 +36,7 @@ export default function TeamsPage() {
           api.get('/leagues'),
         ]);
         setTeams(teamsRes.data.teams || teamsRes.data);
-        setLeagues(leaguesRes.data);
+        setLeagues(leaguesRes.data?.data ?? leaguesRes.data ?? []);
       } catch (err) {
         setError('Failed to load teams');
         console.error(err);

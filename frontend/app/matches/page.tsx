@@ -47,7 +47,7 @@ export default function MatchesPage() {
         ]);
 
         setMatches(matchRes.data.matches || matchRes.data || []);
-        setLeagues(leagueRes.data || []);
+        setLeagues(leagueRes.data?.data ?? leagueRes.data ?? []);
       } catch (err) {
         console.error('Error fetching matches:', err);
         setError('Failed to load matches');

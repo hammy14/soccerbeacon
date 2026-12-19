@@ -67,7 +67,7 @@ export default function ResultsPage() {
         });
 
         setMatches(matchesData);
-        setLeagues(leaguesRes.data || []);
+        setLeagues(leaguesRes.data?.data ?? leaguesRes.data ?? []);
         setCurrentPage(1);
       } catch (err) {
         console.error('Error fetching results:', err);
