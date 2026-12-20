@@ -74,6 +74,9 @@ export default function Header() {
           <ThemeToggle />
           {user ? (
             <>
+              <Link href="/favorites" className="text-sm text-gray-600 hover:text-blue-600 dark:text-gray-300">
+                Favorites
+              </Link>
               <Link href="/profile" className="text-sm text-gray-600 hover:text-blue-600">
                 {user.email}
               </Link>
@@ -151,6 +154,9 @@ export default function Header() {
         <div className="border-t mt-2 p-4">
           {user ? (
             <div className="space-y-3">
+              <Link href="/favorites" onClick={() => setMobileOpen(false)} className="block text-sm text-gray-600 hover:text-blue-600 dark:text-gray-300">
+                Favorites
+              </Link>
               <Link href="/profile" onClick={() => setMobileOpen(false)} className="block text-sm text-gray-500 truncate hover:text-blue-600">
                 {user.email}
               </Link>

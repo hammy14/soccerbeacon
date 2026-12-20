@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
 import { ArrowLeft, Users, Trophy, Calendar, MapPin } from 'lucide-react';
+import FollowButton from '@/components/FollowButton';
 
 interface Team {
   id: number;
@@ -145,7 +146,10 @@ export default function TeamDetailsPage() {
               />
             )}
             <div className="flex-1">
-              <h1 className="text-4xl font-bold mb-2">{team.name}</h1>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <h1 className="text-4xl font-bold mb-2">{team.name}</h1>
+                <FollowButton entityType="team" entityId={team.id} />
+              </div>
               {team.city && (
                 <p className="text-blue-100 flex items-center gap-2">
                   <MapPin className="w-4 h-4" />

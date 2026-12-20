@@ -139,7 +139,7 @@ app.get('/api/docs.json', (req, res) => res.json(swaggerSpec));
 app.use((req, res, next) => {
   if (req.method !== 'GET') return next();
   const p = req.path;
-  if (/^\/api\/(auth|notifications|analytics|football-data|websocket)/.test(p) || p.includes('/admin')) {
+  if (/^\/api\/(auth|notifications|analytics|football-data|websocket|favorites)/.test(p) || p.includes('/admin')) {
     res.set('Cache-Control', 'no-store');
   } else if (/^\/api\/(matches|standings|leaderboards)/.test(p)) {
     res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=120');
@@ -161,6 +161,7 @@ app.use('/api/leaderboards', require('./routes/leaderboards'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/uploads', require('./routes/uploads'));
 app.use('/api/comments', require('./routes/comments'));
+app.use('/api/favorites', require('./routes/favorites'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/newsletter', require('./routes/newsletter'));
 app.use('/api/affiliates', require('./routes/affiliates'));

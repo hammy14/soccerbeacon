@@ -7,6 +7,7 @@ import api from '@/lib/api';
 import StructuredDataSchema from '@/components/StructuredDataSchema';
 import { generateCanonical, generateBreadcrumbSchema } from '@/lib/seo';
 import { ArrowLeft, ExternalLink, Trophy, Users, Calendar, Globe } from 'lucide-react';
+import FollowButton from '@/components/FollowButton';
 
 interface League {
   id: number;
@@ -165,7 +166,10 @@ export default function LeagueDetailPage() {
               />
             )}
             <div className="flex-1">
-              <h1 className="text-4xl font-bold mb-2">{league.name}</h1>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <h1 className="text-4xl font-bold mb-2">{league.name}</h1>
+                <FollowButton entityType="league" entityId={league.id} />
+              </div>
               <p className="text-blue-100 text-lg">{league.country}</p>
             </div>
           </div>
