@@ -4,6 +4,10 @@ const jwt = require('jsonwebtoken');
 const { getJwtSecret } = require('../middleware/auth');
 
 const JWT_EXPIRE = process.env.JWT_EXPIRE || '7d';
+// SoccerBeacon's id in the shared multi-site Auth database. Auth is scoped to
+// this site so accounts from other sites (CardSparky, CaseCipher, ...) cannot
+// log in here.
+const SITE_ID = parseInt(process.env.SITE_ID || '4', 10);
 
 // Login user (against shared Auth database)
 exports.login = async (req, res) => {
@@ -17,8 +21,8 @@ exports.login = async (req, res) => {
 
     // Find user in Auth database
     const [users] = await authPool.query(
-      'SELECT * FROM users WHERE email = ? AND is_active = 1',
-      [email]
+      'SELECT * FROM users WHERE email = ? AND is_active = 1 AND site_id = ?',
+      [email.toLowerCase(), SITE_ID]
     );
 
     if (users.length === 0) {
@@ -164,8 +168,8 @@ exports.register = async (req, res) => {
     // Create user with site_id=4 (SoccerBeacon)
     const [result] = await authPool.query(
       `INSERT INTO users (email, password_hash, display_name, role, site_id, is_active)
-       VALUES (?, ?, ?, 'Standard', 4, 1)`,
-      [email.toLowerCase(), hashedPassword, display_name || null]
+       VALUES (?, ?, ?, 'Standard', ?, 1)`,
+      [email.toLowerCase(), hashedPassword, display_name || null, SITE_ID]
     );
 
 
