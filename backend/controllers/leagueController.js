@@ -5,7 +5,7 @@ exports.getAllLeagues = async (req, res) => {
   try {
     const { confederation, level, professional_status, search, limit = 50, offset = 0 } = req.query;
     
-    let query = 'SELECT * FROM leagues WHERE 1=1';
+    let query = 'SELECT *, (SELECT COUNT(*) FROM teams t WHERE t.league_id = leagues.id) AS team_count FROM leagues WHERE 1=1';
     const params = [];
 
     // Add filters

@@ -57,9 +57,11 @@ export default function LeagueDetailPage() {
   const [league, setLeague] = useState<League | null>(null);
   const [teams, setTeams] = useState<Team[]>([]);
   const [standings, setStandings] = useState<Standing[]>([]);
+  const [topScorers, setTopScorers] = useState<any[]>([]);
+  const [fixtures, setFixtures] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'standings' | 'teams'>('standings');
+  const [activeTab, setActiveTab] = useState<'standings' | 'teams' | 'scorers' | 'fixtures'>('standings');
 
   useEffect(() => {
     const fetchLeagueData = async () => {
@@ -67,15 +69,19 @@ export default function LeagueDetailPage() {
         setLoading(true);
         setError(null);
 
-        const [leagueRes, teamsRes, standingsRes] = await Promise.all([
+        const [leagueRes, teamsRes, standingsRes, scorersRes, fixturesRes] = await Promise.all([
           api.get(`/leagues/${leagueId}`),
           api.get(`/leagues/${leagueId}/teams`),
           api.get(`/leagues/${leagueId}/standings`),
+          api.get(`/players/top-scorers/${leagueId}`).catch(() => ({ data: [] })),
+          api.get(`/matches?league_id=${leagueId}&status=scheduled&limit=10`).catch(() => ({ data: { matches: [] } })),
         ]);
 
         setLeague(leagueRes.data.league);
         setTeams(teamsRes.data);
         setStandings(standingsRes.data);
+        setTopScorers(Array.isArray(scorersRes.data) ? scorersRes.data : (scorersRes.data?.scorers ?? []));
+        setFixtures(fixturesRes.data?.matches ?? (Array.isArray(fixturesRes.data) ? fixturesRes.data : []));
       } catch (err) {
         setError('Failed to fetch league details');
         console.error(err);
@@ -238,14 +244,14 @@ export default function LeagueDetailPage() {
                   </div>
                 )}
 
-                <div>
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-                    Governing Body
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    {league.governing_body || 'N/A'}
-                  </p>
-                </div>
+                {league.governing_body && (
+                  <div>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                      Governing Body
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400">{league.governing_body}</p>
+                  </div>
+                )}
 
                 <div>
                   <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
@@ -260,32 +266,32 @@ export default function LeagueDetailPage() {
                   </p>
                 </div>
 
-                <div>
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-                    Season Format
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    {league.season_format || 'N/A'}
-                  </p>
-                </div>
+                {league.season_format && (
+                  <div>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                      Season Format
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400">{league.season_format}</p>
+                  </div>
+                )}
 
-                <div>
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-                    Promotion & Relegation
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    {league.promotion_relegation_rules || 'N/A'}
-                  </p>
-                </div>
+                {league.promotion_relegation_rules && (
+                  <div>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                      Promotion & Relegation
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400">{league.promotion_relegation_rules}</p>
+                  </div>
+                )}
 
-                <div>
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
-                    Current Season
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    {league.current_season_name || 'N/A'}
-                  </p>
-                </div>
+                {league.current_season_name && (
+                  <div>
+                    <h3 className="font-semibold text-gray-900 dark:text-white mb-2">
+                      Current Season
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400">{league.current_season_name}</p>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -344,6 +350,26 @@ export default function LeagueDetailPage() {
                 }`}
               >
                 Teams ({teams.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('scorers')}
+                className={`flex-1 px-6 py-4 font-semibold transition ${
+                  activeTab === 'scorers'
+                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                Top Scorers
+              </button>
+              <button
+                onClick={() => setActiveTab('fixtures')}
+                className={`flex-1 px-6 py-4 font-semibold transition ${
+                  activeTab === 'fixtures'
+                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                Fixtures
               </button>
             </div>
           </div>
@@ -446,6 +472,61 @@ export default function LeagueDetailPage() {
                   </div>
                 ) : (
                   <p className="text-gray-600 dark:text-gray-400">No standings available</p>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'scorers' && (
+              <div>
+                {topScorers.length > 0 ? (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="border-b border-gray-200 dark:border-gray-700">
+                          <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">#</th>
+                          <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Player</th>
+                          <th className="text-left py-3 px-4 font-semibold text-gray-900 dark:text-white">Team</th>
+                          <th className="text-center py-3 px-4 font-semibold text-gray-900 dark:text-white">Goals</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {topScorers.map((s, i) => (
+                          <tr key={s.id ?? i} className={`border-b border-gray-200 dark:border-gray-700 ${i % 2 === 0 ? 'bg-gray-50 dark:bg-gray-700/50' : 'bg-white dark:bg-gray-800'}`}>
+                            <td className="py-3 px-4 font-semibold text-gray-900 dark:text-white">{i + 1}</td>
+                            <td className="py-3 px-4 text-gray-900 dark:text-white font-medium">{s.player_name ?? s.name}</td>
+                            <td className="py-3 px-4 text-gray-600 dark:text-gray-400">{s.team_name ?? '—'}</td>
+                            <td className="text-center py-3 px-4 font-bold text-gray-900 dark:text-white">{s.goals}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400">No top-scorer data available</p>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'fixtures' && (
+              <div>
+                {fixtures.length > 0 ? (
+                  <div className="space-y-3">
+                    {fixtures.map((m) => (
+                      <Link
+                        key={m.id}
+                        href={`/matches/${m.id}`}
+                        className="flex items-center justify-between p-3 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition"
+                      >
+                        <span className="font-medium text-gray-900 dark:text-white truncate flex-1 text-right pr-3">{m.home_team_name}</span>
+                        <span className="text-xs text-gray-500 px-2 whitespace-nowrap">
+                          {m.match_date ? new Date(m.match_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : 'vs'}
+                        </span>
+                        <span className="font-medium text-gray-900 dark:text-white truncate flex-1 pl-3">{m.away_team_name}</span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400">No upcoming fixtures</p>
                 )}
               </div>
             )}

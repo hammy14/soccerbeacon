@@ -67,7 +67,11 @@ export default function LeaguesPage() {
 
         const response = await api.get(`/leagues?${params.toString()}`);
         const leaguesData = response.data?.data || response.data || [];
-        setLeagues(Array.isArray(leaguesData) ? leaguesData : []);
+        // Hide empty-shell leagues (no teams synced yet) from the directory.
+        const populated = (Array.isArray(leaguesData) ? leaguesData : []).filter(
+          (l: any) => (l.team_count ?? 0) > 0
+        );
+        setLeagues(populated);
         if (response.data?.pagination) {
           setPagination(response.data.pagination);
         }
