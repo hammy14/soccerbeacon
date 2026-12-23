@@ -50,8 +50,11 @@ export default function CompetitionDetailPage() {
           api.get(`/competitions/${competitionId}/participants`),
         ]);
 
-        setCompetition(compRes.data);
-        setParticipants(partRes.data.data || []);
+        // /competitions/:id returns the competition object directly; the
+        // participants endpoint returns a bare array (handle both shapes).
+        setCompetition(compRes.data?.competition ?? compRes.data);
+        const parts = partRes.data;
+        setParticipants(Array.isArray(parts) ? parts : (parts?.data ?? parts?.participants ?? []));
       } catch (err) {
         setError('Failed to fetch competition details');
         console.error(err);
