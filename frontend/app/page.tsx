@@ -106,7 +106,7 @@ export default function Home() {
       <StructuredData data={websiteSchema} />
       
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-green-700 to-green-900 dark:from-green-900 dark:to-green-950 text-white py-20">
+      <section className="bg-gradient-to-r from-blue-700 to-blue-900 dark:from-blue-900 dark:to-blue-950 text-white py-10">
         <div className="container">
           <div className="mb-6">
             <Logo width={320} height={75} variant="full" theme="dark" />

@@ -54,7 +54,7 @@ export default function FavoritesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-10">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
         <div className="container">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <Star className="w-7 h-7 fill-current" />

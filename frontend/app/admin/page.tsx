@@ -64,7 +64,7 @@ export default function AdminPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Admin Dashboard</h1>
           <p className="text-blue-200">Welcome, {user.email}</p>

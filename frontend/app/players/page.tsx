@@ -75,7 +75,7 @@ export default function PlayersPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-4">Players</h1>
           <p className="text-lg">Browse players across all leagues</p>
@@ -120,24 +120,43 @@ export default function PlayersPage() {
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {players.map((player) => (
-                <Link key={player.id} href={`/players/${player.id}`}>
-                  <div className="card p-4 flex items-center gap-4 hover:shadow-lg transition-shadow cursor-pointer">
-                    <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-lg font-bold text-gray-500 flex-shrink-0">
+              {players.map((player) => {
+                const initials = player.name
+                  .split(' ')
+                  .map((p) => p[0])
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .join('')
+                  .toUpperCase();
+                return (
+                <Link key={player.id} href={`/players/${player.id}`} className="block h-full">
+                  <div className="h-full flex items-center gap-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
+                    <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/40 flex items-center justify-center text-sm font-bold text-blue-700 dark:text-blue-300 flex-shrink-0 overflow-hidden">
                       {player.photo_url ? (
-                        <img src={player.photo_url} alt={player.name} className="w-12 h-12 rounded-full object-cover" />
+                        <img src={player.photo_url} alt={player.name} loading="lazy" className="w-12 h-12 rounded-full object-cover" />
                       ) : (
-                        player.number || '?'
+                        initials || '?'
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className="font-bold truncate">{player.name}</h3>
-                      <p className="text-sm text-gray-500 truncate">{player.position} · {player.team_name}</p>
-                      <p className="text-xs text-gray-400">{player.nationality}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        {player.position && (
+                          <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                            {player.position}
+                          </span>
+                        )}
+                        {player.number != null && (
+                          <span className="text-xs text-gray-400">#{player.number}</span>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-500 dark:text-gray-400 truncate mt-1">{player.team_name}</p>
+                      {player.nationality && <p className="text-xs text-gray-400 truncate">{player.nationality}</p>}
                     </div>
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
 
             {totalPages > 1 && (

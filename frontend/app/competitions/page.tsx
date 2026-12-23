@@ -109,7 +109,7 @@ export default function CompetitionsPage() {
       case 'league':
         return 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200';
       case 'cup':
-        return 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200';
+        return 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200';
       case 'continental':
         return 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200';
       case 'international':
@@ -122,10 +122,10 @@ export default function CompetitionsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <section className="bg-gradient-to-r from-purple-600 to-purple-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Competitions Directory</h1>
-          <p className="text-purple-100">
+          <p className="text-blue-100">
             Explore cups, tournaments, and competitions from around the world
           </p>
         </div>
@@ -146,7 +146,7 @@ export default function CompetitionsPage() {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function CompetitionsPage() {
                   setType(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">All Types</option>
                 {COMPETITION_TYPES.map((t) => (
@@ -186,7 +186,7 @@ export default function CompetitionsPage() {
                   setConfederation(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">All Confederations</option>
                 {CONFEDERATIONS.map((conf) => (
@@ -205,7 +205,7 @@ export default function CompetitionsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="name">Name (A-Z)</option>
                 <option value="founded">Founded Year</option>
@@ -243,7 +243,7 @@ export default function CompetitionsPage() {
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             <p className="mt-4 text-gray-600 dark:text-gray-400">Loading competitions...</p>
           </div>
         ) : sortedCompetitions.length === 0 ? (
@@ -261,16 +261,17 @@ export default function CompetitionsPage() {
                   href={`/competitions/${competition.id}`}
                   className="group bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition overflow-hidden"
                 >
-                  {/* Card Header */}
-                  <div className="bg-gradient-to-r from-purple-500 to-purple-600 h-32 flex items-center justify-center">
+                  {/* Card Header — crest on a neutral background */}
+                  <div className="h-32 flex items-center justify-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
                     {competition.logo_url ? (
                       <img
                         src={competition.logo_url}
                         alt={competition.name}
+                        loading="lazy"
                         className="h-20 w-20 object-contain"
                       />
                     ) : (
-                      <div className="text-white text-4xl font-bold opacity-50">
+                      <div className="text-gray-300 dark:text-gray-600 text-5xl font-bold">
                         {competition.name.charAt(0)}
                       </div>
                     )}
@@ -278,7 +279,7 @@ export default function CompetitionsPage() {
 
                   {/* Card Body */}
                   <div className="p-4">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
                       {competition.name}
                     </h3>
 
@@ -325,7 +326,7 @@ export default function CompetitionsPage() {
 
                   {/* Card Footer */}
                   <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
-                    <p className="text-sm text-purple-600 dark:text-purple-400 font-medium group-hover:underline">
+                    <p className="text-sm text-blue-600 dark:text-blue-400 font-medium group-hover:underline">
                       View Details →
                     </p>
                   </div>
@@ -350,7 +351,7 @@ export default function CompetitionsPage() {
                     onClick={() => setCurrentPage(page)}
                     className={`px-3 py-2 rounded-lg transition ${
                       currentPage === page
-                        ? 'bg-purple-600 text-white'
+                        ? 'bg-blue-600 text-white'
                         : 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                     }`}
                   >

@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import { useAuthStore } from '@/lib/store';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { login } = useAuthStore();
   const [form, setForm] = useState({ email: '', password: '', confirmPassword: '', display_name: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -33,9 +35,8 @@ export default function RegisterPage() {
         display_name: form.display_name,
       });
 
-      // Store token and user
-      localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
+      // Single source of truth: sets user+token+isAuthenticated and persists.
+      login(response.data.user, response.data.token);
 
       router.push('/profile');
     } catch (err: any) {

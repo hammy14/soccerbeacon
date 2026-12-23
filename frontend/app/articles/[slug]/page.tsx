@@ -70,7 +70,7 @@ export default function ArticleDetailsPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <Link href="/articles" className="text-blue-200 hover:text-white mb-4 inline-block">
             ← Back to Articles

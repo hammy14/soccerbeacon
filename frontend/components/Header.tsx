@@ -49,7 +49,7 @@ export default function Header() {
 
   return (
     <header className="bg-white dark:bg-gray-800 shadow-md relative z-50">
-      <div className="container py-4 flex justify-between items-center">
+      <div className="container py-3 flex justify-between items-center">
         <Link href="/" className="flex items-center" onClick={() => setMobileOpen(false)}>
           <Logo width={180} height={42} variant="full" theme="light" />
         </Link>

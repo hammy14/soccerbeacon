@@ -61,7 +61,7 @@ export default function MatchesPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Matches</h1>
           <p className="text-lg text-blue-100">Fixtures, results and live scores</p>

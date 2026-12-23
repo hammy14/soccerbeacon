@@ -147,7 +147,7 @@ export default function LeagueDetailPage() {
         }}
       />
       {/* Header */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-8">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <Link
             href="/leagues"

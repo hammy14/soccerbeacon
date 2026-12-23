@@ -72,7 +72,7 @@ export default function CompetitionDetailPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading competition details...</p>
         </div>
       </div>
@@ -85,7 +85,7 @@ export default function CompetitionDetailPage() {
         <div className="container py-12">
           <Link
             href="/competitions"
-            className="inline-flex items-center gap-2 text-purple-600 dark:text-purple-400 hover:underline mb-6"
+            className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Competitions
@@ -101,11 +101,11 @@ export default function CompetitionDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <section className="bg-gradient-to-r from-purple-600 to-purple-800 text-white py-8">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <Link
             href="/competitions"
-            className="inline-flex items-center gap-2 text-purple-100 hover:text-white mb-4 transition"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Competitions
@@ -121,7 +121,7 @@ export default function CompetitionDetailPage() {
             )}
             <div className="flex-1">
               <h1 className="text-4xl font-bold mb-2">{competition.name}</h1>
-              <p className="text-purple-100 text-lg capitalize">{competition.competition_type}</p>
+              <p className="text-blue-100 text-lg capitalize">{competition.competition_type}</p>
             </div>
           </div>
         </div>
@@ -132,7 +132,7 @@ export default function CompetitionDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Globe className="w-5 h-5 text-purple-600" />
+              <Globe className="w-5 h-5 text-blue-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">Confederation</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -142,7 +142,7 @@ export default function CompetitionDetailPage() {
 
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Trophy className="w-5 h-5 text-purple-600" />
+              <Trophy className="w-5 h-5 text-blue-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">Frequency</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -152,7 +152,7 @@ export default function CompetitionDetailPage() {
 
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Calendar className="w-5 h-5 text-purple-600" />
+              <Calendar className="w-5 h-5 text-blue-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">Founded</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -162,7 +162,7 @@ export default function CompetitionDetailPage() {
 
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Trophy className="w-5 h-5 text-purple-600" />
+              <Trophy className="w-5 h-5 text-blue-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">Participants</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -260,14 +260,14 @@ export default function CompetitionDetailPage() {
                   href={competition.official_website_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-purple-600 dark:text-purple-400 hover:underline mb-4"
+                  className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-4"
                 >
                   <ExternalLink className="w-4 h-4" />
                   Official Website
                 </a>
               )}
 
-              <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4 text-sm text-purple-900 dark:text-purple-200">
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 text-sm text-blue-900 dark:text-blue-200">
                 <p className="font-semibold mb-2">Competition Stats</p>
                 <ul className="space-y-1">
                   <li>Type: {competition.competition_type}</li>

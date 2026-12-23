@@ -111,7 +111,7 @@ export default function LeaguesPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Leagues Directory</h1>
           <p className="text-blue-100">
@@ -268,16 +268,17 @@ export default function LeaguesPage() {
                   href={`/leagues/${league.id}`}
                   className="group bg-white dark:bg-gray-800 rounded-lg shadow hover:shadow-lg transition overflow-hidden"
                 >
-                  {/* Card Header */}
-                  <div className="bg-gradient-to-r from-blue-500 to-blue-600 h-32 flex items-center justify-center">
+                  {/* Card Header — crest on a neutral background */}
+                  <div className="h-32 flex items-center justify-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
                     {league.logo_url ? (
                       <img
                         src={league.logo_url}
                         alt={league.name}
+                        loading="lazy"
                         className="h-20 w-20 object-contain"
                       />
                     ) : (
-                      <div className="text-white text-4xl font-bold opacity-50">
+                      <div className="text-gray-300 dark:text-gray-600 text-5xl font-bold">
                         {league.name.charAt(0)}
                       </div>
                     )}

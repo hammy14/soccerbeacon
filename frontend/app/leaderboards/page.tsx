@@ -96,13 +96,13 @@ export default function LeaderboardsPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-purple-600 to-purple-800 dark:from-purple-900 dark:to-purple-950 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
         <div className="container">
           <div className="flex items-center gap-3 mb-2">
             <Trophy size={32} />
             <h1 className="text-4xl font-bold">Leaderboards</h1>
           </div>
-          <p className="text-lg text-purple-100">Top performers across all leagues and competitions</p>
+          <p className="text-lg text-blue-100">Top performers across all leagues and competitions</p>
         </div>
       </section>
 
@@ -117,7 +117,7 @@ export default function LeaderboardsPage() {
               <select
                 value={selectedLeague}
                 onChange={(e) => setSelectedLeague(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">All Leagues</option>
                 {leagues.map((league) => (
@@ -135,7 +135,7 @@ export default function LeaderboardsPage() {
               <select
                 value={selectedSeason}
                 onChange={(e) => setSelectedSeason(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 <option value="">All Seasons</option>
                 {seasons.map((season) => (
@@ -164,7 +164,7 @@ export default function LeaderboardsPage() {
               onClick={() => setActiveTab(tab)}
               className={`px-5 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab
-                  ? 'border-purple-600 text-purple-600 dark:text-purple-400'
+                  ? 'border-blue-600 text-blue-600 dark:text-blue-400'
                   : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
               }`}
             >
@@ -176,7 +176,7 @@ export default function LeaderboardsPage() {
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             <p className="mt-4 text-gray-600 dark:text-gray-400">Loading leaderboards...</p>
           </div>
         ) : (
@@ -192,7 +192,7 @@ export default function LeaderboardsPage() {
                       <div className="card p-4 hover:shadow-md transition cursor-pointer">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-4 flex-1">
-                            <div className="text-2xl font-bold text-purple-600 dark:text-purple-400 w-12 text-center">
+                            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 w-12 text-center">
                               {getMedalEmoji(index + 1)}
                             </div>
                             <div className="flex-1">

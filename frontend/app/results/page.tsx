@@ -124,7 +124,7 @@ export default function ResultsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
         <div className="container">
           <div className="flex items-center gap-3 mb-2">
             <Trophy className="w-8 h-8" />

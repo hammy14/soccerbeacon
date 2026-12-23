@@ -56,10 +56,10 @@ export default function TeamsPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-green-600 to-green-800 text-white py-12">
+      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Teams</h1>
-          <p className="text-lg text-green-100">{teams.length} clubs across {leagues.length} leagues</p>
+          <p className="text-lg text-blue-100">{teams.length} clubs across {leagues.length} leagues</p>
         </div>
       </section>
 
@@ -67,7 +67,7 @@ export default function TeamsPage() {
         <div className="flex gap-3 flex-wrap mb-8">
           <button
             onClick={() => setSelectedLeague('')}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${!selectedLeague ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${!selectedLeague ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
           >
             All Leagues
           </button>
@@ -75,7 +75,7 @@ export default function TeamsPage() {
             <button
               key={l.id}
               onClick={() => setSelectedLeague(String(l.id))}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedLeague === String(l.id) ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedLeague === String(l.id) ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
             >
               {l.name}
             </button>
@@ -84,17 +84,31 @@ export default function TeamsPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {filtered.map(team => (
-            <Link key={team.id} href={`/teams/${team.id}`}>
-              <div className="card p-5 cursor-pointer hover:shadow-lg transition">
+            <Link key={team.id} href={`/teams/${team.id}`} className="block h-full">
+              <div className="h-full flex flex-col border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 p-5 cursor-pointer hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-700 transition">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center text-lg">⚽</div>
-                  <div>
-                    <h3 className="font-bold text-sm leading-tight">{team.name}</h3>
-                    {team.city && <p className="text-xs text-gray-500">{team.city}</p>}
+                  <div className="w-11 h-11 rounded-full bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 flex items-center justify-center overflow-hidden flex-shrink-0">
+                    {team.logo_url ? (
+                      <img
+                        src={team.logo_url}
+                        alt={team.name}
+                        loading="lazy"
+                        className="w-8 h-8 object-contain"
+                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                      />
+                    ) : (
+                      <span className="text-lg">⚽</span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-sm leading-tight truncate">{team.name}</h3>
+                    {team.city && <p className="text-xs text-gray-500 truncate">{team.city}</p>}
                   </div>
                 </div>
-                {team.stadium && <p className="text-xs text-gray-500 truncate">🏟 {team.stadium}</p>}
-                {team.founded_year && <p className="text-xs text-gray-400 mt-1">Est. {team.founded_year}</p>}
+                <div className="mt-auto space-y-1">
+                  {team.stadium && <p className="text-xs text-gray-500 truncate">🏟 {team.stadium}</p>}
+                  {team.founded_year && <p className="text-xs text-gray-400">Est. {team.founded_year}</p>}
+                </div>
               </div>
             </Link>
           ))}
