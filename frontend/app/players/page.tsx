@@ -16,28 +16,62 @@ interface Player {
   photo_url?: string;
 }
 
+const PAGE_SIZE = 24;
+
 export default function PlayersPage() {
   const [players, setPlayers] = useState<Player[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Raw input vs the debounced value actually sent to the API.
+  const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [position, setPosition] = useState('');
 
+  // Debounce the search box so typing doesn't fire a request per keystroke.
   useEffect(() => {
+    const t = setTimeout(() => setSearch(searchInput.trim()), 350);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
+  // Any filter change resets to page 1.
+  useEffect(() => {
+    setPage(1);
+  }, [search, position]);
+
+  useEffect(() => {
+    let active = true;
     const fetchPlayers = async () => {
+      setLoading(true);
+      setError(null);
       try {
         const params = new URLSearchParams();
         if (search) params.set('search', search);
         if (position) params.set('position', position);
+        params.set('page', String(page));
+        params.set('limit', String(PAGE_SIZE));
         const response = await api.get(`/players?${params.toString()}`);
-        setPlayers(response.data.players);
+        if (!active) return;
+        setPlayers(response.data.players ?? []);
+        setTotal(response.data.total ?? 0);
       } catch (err) {
+        if (!active) return;
         console.error('Error fetching players:', err);
+        setError('Failed to load players. Please try again.');
+        setPlayers([]);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
     fetchPlayers();
-  }, [search, position]);
+    return () => {
+      active = false;
+    };
+  }, [search, position, page]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div>
@@ -49,12 +83,12 @@ export default function PlayersPage() {
       </section>
 
       <section className="container py-8">
-        <div className="flex flex-wrap gap-4 mb-8">
+        <div className="flex flex-wrap gap-4 mb-4">
           <input
             type="text"
             placeholder="Search players..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             className="px-4 py-2 border rounded-lg flex-1 min-w-[200px]"
           />
           <select
@@ -70,31 +104,64 @@ export default function PlayersPage() {
           </select>
         </div>
 
+        {!loading && !error && (
+          <p className="text-sm text-gray-500 mb-6">
+            {total.toLocaleString()} player{total === 1 ? '' : 's'}
+            {total > 0 && ` · page ${page} of ${totalPages}`}
+          </p>
+        )}
+
         {loading ? (
           <div className="text-center py-12">Loading players...</div>
+        ) : error ? (
+          <div className="text-center py-12 text-red-600">{error}</div>
         ) : players.length === 0 ? (
           <div className="text-center py-12 text-gray-500">No players found.</div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {players.map((player) => (
-              <Link key={player.id} href={`/players/${player.id}`}>
-                <div className="card p-4 flex items-center gap-4 hover:shadow-lg transition-shadow cursor-pointer">
-                  <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-lg font-bold text-gray-500 flex-shrink-0">
-                    {player.photo_url ? (
-                      <img src={player.photo_url} alt={player.name} className="w-12 h-12 rounded-full object-cover" />
-                    ) : (
-                      player.number || '?'
-                    )}
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {players.map((player) => (
+                <Link key={player.id} href={`/players/${player.id}`}>
+                  <div className="card p-4 flex items-center gap-4 hover:shadow-lg transition-shadow cursor-pointer">
+                    <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-lg font-bold text-gray-500 flex-shrink-0">
+                      {player.photo_url ? (
+                        <img src={player.photo_url} alt={player.name} className="w-12 h-12 rounded-full object-cover" />
+                      ) : (
+                        player.number || '?'
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-bold truncate">{player.name}</h3>
+                      <p className="text-sm text-gray-500 truncate">{player.position} · {player.team_name}</p>
+                      <p className="text-xs text-gray-400">{player.nationality}</p>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold truncate">{player.name}</h3>
-                    <p className="text-sm text-gray-500">{player.position} · {player.team_name}</p>
-                    <p className="text-xs text-gray-400">{player.nationality}</p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+                </Link>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="flex items-center justify-center gap-3 mt-10">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page <= 1}
+                  className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                >
+                  Previous
+                </button>
+                <span className="text-sm text-gray-600 dark:text-gray-300">
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page >= totalPages}
+                  className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 disabled:opacity-40 hover:bg-gray-100 dark:hover:bg-gray-700 transition"
+                >
+                  Next
+                </button>
+              </div>
+            )}
+          </>
         )}
       </section>
     </div>
