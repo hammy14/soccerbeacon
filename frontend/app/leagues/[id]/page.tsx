@@ -59,9 +59,10 @@ export default function LeagueDetailPage() {
   const [standings, setStandings] = useState<Standing[]>([]);
   const [topScorers, setTopScorers] = useState<any[]>([]);
   const [fixtures, setFixtures] = useState<any[]>([]);
+  const [news, setNews] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'standings' | 'teams' | 'scorers' | 'fixtures'>('standings');
+  const [activeTab, setActiveTab] = useState<'standings' | 'teams' | 'scorers' | 'fixtures' | 'news'>('standings');
 
   useEffect(() => {
     const fetchLeagueData = async () => {
@@ -69,12 +70,13 @@ export default function LeagueDetailPage() {
         setLoading(true);
         setError(null);
 
-        const [leagueRes, teamsRes, standingsRes, scorersRes, fixturesRes] = await Promise.all([
+        const [leagueRes, teamsRes, standingsRes, scorersRes, fixturesRes, newsRes] = await Promise.all([
           api.get(`/leagues/${leagueId}`),
           api.get(`/leagues/${leagueId}/teams`),
           api.get(`/leagues/${leagueId}/standings`),
           api.get(`/players/top-scorers/${leagueId}`).catch(() => ({ data: [] })),
           api.get(`/matches?league_id=${leagueId}&status=scheduled&limit=10`).catch(() => ({ data: { matches: [] } })),
+          api.get(`/articles?league_id=${leagueId}&status=published&limit=5`).catch(() => ({ data: { articles: [] } })),
         ]);
 
         setLeague(leagueRes.data.league);
@@ -82,6 +84,7 @@ export default function LeagueDetailPage() {
         setStandings(standingsRes.data);
         setTopScorers(Array.isArray(scorersRes.data) ? scorersRes.data : (scorersRes.data?.scorers ?? []));
         setFixtures(fixturesRes.data?.matches ?? (Array.isArray(fixturesRes.data) ? fixturesRes.data : []));
+        setNews(newsRes.data?.articles ?? (Array.isArray(newsRes.data) ? newsRes.data : []));
       } catch (err) {
         setError('Failed to fetch league details');
         console.error(err);
@@ -371,6 +374,16 @@ export default function LeagueDetailPage() {
               >
                 Fixtures
               </button>
+              <button
+                onClick={() => setActiveTab('news')}
+                className={`flex-1 px-6 py-4 font-semibold transition ${
+                  activeTab === 'news'
+                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                }`}
+              >
+                News
+              </button>
             </div>
           </div>
 
@@ -527,6 +540,32 @@ export default function LeagueDetailPage() {
                   </div>
                 ) : (
                   <p className="text-gray-600 dark:text-gray-400">No upcoming fixtures</p>
+                )}
+              </div>
+            )}
+
+            {activeTab === 'news' && (
+              <div>
+                {news.length > 0 ? (
+                  <div className="space-y-4">
+                    {news.map((a) => (
+                      <Link
+                        key={a.id}
+                        href={`/articles/${a.slug}`}
+                        className="block p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition"
+                      >
+                        <h4 className="font-semibold text-gray-900 dark:text-white">{a.title}</h4>
+                        {a.excerpt && <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">{a.excerpt}</p>}
+                        {a.published_at && (
+                          <p className="text-xs text-gray-400 mt-2">
+                            {new Date(a.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                          </p>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-gray-600 dark:text-gray-400">No news for this league yet.</p>
                 )}
               </div>
             )}

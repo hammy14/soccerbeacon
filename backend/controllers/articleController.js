@@ -4,7 +4,7 @@ const slugify = require('slugify');
 // Get all articles with pagination and filtering
 exports.getAllArticles = async (req, res) => {
   try {
-    const { page = 1, limit = 10, league_id, status = 'published' } = req.query;
+    const { page = 1, limit = 10, league_id, status = 'published', search } = req.query;
     const offset = (page - 1) * limit;
 
     let query = 'SELECT a.*, l.name AS league_name FROM articles a LEFT JOIN leagues l ON a.league_id = l.id WHERE 1=1';
@@ -18,6 +18,11 @@ exports.getAllArticles = async (req, res) => {
     if (league_id) {
       query += ' AND a.league_id = ?';
       params.push(league_id);
+    }
+
+    if (search) {
+      query += ' AND (a.title LIKE ? OR a.excerpt LIKE ?)';
+      params.push(`%${search}%`, `%${search}%`);
     }
 
     query += ' ORDER BY a.published_at DESC LIMIT ? OFFSET ?';
@@ -37,6 +42,11 @@ exports.getAllArticles = async (req, res) => {
     if (league_id) {
       countQuery += ' AND league_id = ?';
       countParams.push(league_id);
+    }
+
+    if (search) {
+      countQuery += ' AND (title LIKE ? OR excerpt LIKE ?)';
+      countParams.push(`%${search}%`, `%${search}%`);
     }
 
     const [countResult] = await pool.query(countQuery, countParams);

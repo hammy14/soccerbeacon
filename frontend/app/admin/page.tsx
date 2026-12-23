@@ -29,17 +29,23 @@ export default function AdminPage() {
     const fetchStats = async () => {
       try {
         const [leaguesRes, teamsRes, matchesRes, articlesRes] = await Promise.all([
-          api.get('/leagues'),
-          api.get('/teams'),
+          api.get('/leagues?limit=1'),
+          api.get('/teams?limit=1'),
           api.get('/matches?limit=1'),
           api.get('/articles?limit=1'),
         ]);
 
+        // Read the real row count from pagination.total (falls back to any
+        // wrapper array length) rather than the length of a 1-row page.
+        const total = (r: any, key: string) =>
+          r.data?.pagination?.total ?? r.data?.total ??
+          (Array.isArray(r.data) ? r.data.length : r.data?.[key]?.length ?? 0);
+
         setStats({
-          totalLeagues: leaguesRes.data.length,
-          totalTeams: teamsRes.data.length,
-          totalMatches: matchesRes.data.length || 0,
-          totalArticles: articlesRes.data.articles?.length || 0,
+          totalLeagues: total(leaguesRes, 'data'),
+          totalTeams: total(teamsRes, 'teams'),
+          totalMatches: total(matchesRes, 'matches'),
+          totalArticles: total(articlesRes, 'articles'),
         });
       } catch (err) {
         console.error('Error fetching stats:', err);
@@ -105,22 +111,34 @@ export default function AdminPage() {
               </div>
             </div>
 
-            {/* Quick Actions */}
-            <div className="card p-8">
-              <h2 className="text-2xl font-bold mb-6">Quick Actions</h2>
+            {/* Manage in Denick — content/CRUD lives in the Denick admin portal */}
+            <div className="card p-8 mb-8">
+              <h2 className="text-2xl font-bold mb-2">Manage Content</h2>
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                Leagues, teams, players and articles are managed in the Denick admin portal.
+              </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Link href="/leagues" className="btn btn-primary">
-                  View Leagues
-                </Link>
-                <Link href="/teams" className="btn btn-primary">
-                  View Teams
-                </Link>
-                <Link href="/matches" className="btn btn-primary">
-                  View Matches
-                </Link>
-                <Link href="/articles" className="btn btn-primary">
-                  View Articles
-                </Link>
+                {[
+                  ['Manage Leagues', 'https://denick.com/pp/leagues'],
+                  ['Manage Teams', 'https://denick.com/pp/teams'],
+                  ['Manage Players', 'https://denick.com/pp/players'],
+                  ['Manage Articles', 'https://denick.com/pp/articles'],
+                ].map(([label, href]) => (
+                  <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                    {label} ↗
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* View the public site */}
+            <div className="card p-8">
+              <h2 className="text-2xl font-bold mb-6">View Public Pages</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <Link href="/leagues" className="btn btn-secondary">View Leagues</Link>
+                <Link href="/teams" className="btn btn-secondary">View Teams</Link>
+                <Link href="/matches" className="btn btn-secondary">View Matches</Link>
+                <Link href="/articles" className="btn btn-secondary">View Articles</Link>
               </div>
             </div>
           </>

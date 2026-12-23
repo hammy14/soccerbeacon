@@ -25,6 +25,7 @@ export default function ArticleDetailsPage() {
   const slug = params.slug as string;
 
   const [article, setArticle] = useState<Article | null>(null);
+  const [related, setRelated] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,6 +34,7 @@ export default function ArticleDetailsPage() {
       try {
         const response = await api.get(`/articles/${slug}`);
         setArticle(response.data.article || response.data);
+        setRelated(response.data.relatedArticles ?? []);
       } catch (err) {
         console.error('Error fetching article:', err);
         setError('Failed to load article');
@@ -66,6 +68,9 @@ export default function ArticleDetailsPage() {
   }
 
   const publishDate = new Date(article.published_at);
+  // Reading time from the content's word count (~200 wpm).
+  const wordCount = (article.content || '').replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.round(wordCount / 200));
 
   return (
     <div>
@@ -81,6 +86,7 @@ export default function ArticleDetailsPage() {
               <span>By {article.author}</span>
             )}
             <span>{publishDate.toLocaleDateString()}</span>
+            <span>{readingMinutes} min read</span>
             {article.league_name && (
               <span className="badge badge-light">{article.league_name}</span>
             )}
@@ -128,6 +134,25 @@ export default function ArticleDetailsPage() {
               </Link>
             </div>
           </div>
+
+          {/* Related articles */}
+          {related.length > 0 && (
+            <div className="mt-12 pt-8 border-t">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">Related Articles</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {related.map((r) => (
+                  <Link
+                    key={r.id}
+                    href={`/articles/${r.slug}`}
+                    className="block p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:shadow-md transition"
+                  >
+                    <h3 className="font-semibold text-gray-900 dark:text-white line-clamp-2">{r.title}</h3>
+                    {r.excerpt && <p className="text-sm text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">{r.excerpt}</p>}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Comments Section */}
           <Comments articleId={article.id} />
