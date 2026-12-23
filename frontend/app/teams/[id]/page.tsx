@@ -5,7 +5,16 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
 import { ArrowLeft, Users, Trophy, Calendar, MapPin } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import FollowButton from '@/components/FollowButton';
+
+// Leaflet touches window, so load the map client-side only.
+const StadiumMap = dynamic(() => import('@/components/StadiumMap'), {
+  ssr: false,
+  loading: () => (
+    <div className="h-full w-full flex items-center justify-center text-gray-400">Loading map…</div>
+  ),
+});
 
 interface Team {
   id: number;
@@ -14,9 +23,13 @@ interface Team {
   city?: string;
   logo_url?: string;
   founded_year?: number;
+  manager?: string;
   league_id?: number;
+  stadium?: string;
   stadium_name?: string;
   stadium_capacity?: number;
+  latitude?: number | null;
+  longitude?: number | null;
   description?: string;
 }
 
@@ -162,18 +175,36 @@ export default function TeamDetailsPage() {
                   Founded {team.founded_year}
                 </p>
               )}
+              {team.manager && (
+                <p className="text-blue-100 flex items-center gap-2 mt-1">
+                  <Users className="w-4 h-4" />
+                  Manager: {team.manager}
+                </p>
+              )}
             </div>
           </div>
         </div>
       </section>
 
+      {/* Stadium location map (Leaflet / OpenStreetMap) */}
+      {team.latitude != null && team.longitude != null && (
+        <section className="container pt-8">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+            <MapPin className="w-5 h-5 text-blue-600" /> Stadium Location
+          </h2>
+          <div className="h-72 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow">
+            <StadiumMap lat={Number(team.latitude)} lng={Number(team.longitude)} label={team.stadium || team.stadium_name || team.name} />
+          </div>
+        </section>
+      )}
+
       {/* Team Info Cards */}
       <section className="container py-8">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          {team.stadium_name && (
+          {(team.stadium_name || team.stadium) && (
             <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Stadium</p>
-              <p className="font-bold text-gray-900 dark:text-white">{team.stadium_name}</p>
+              <p className="font-bold text-gray-900 dark:text-white">{team.stadium_name || team.stadium}</p>
               {team.stadium_capacity && (
                 <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                   Capacity: {team.stadium_capacity.toLocaleString()}

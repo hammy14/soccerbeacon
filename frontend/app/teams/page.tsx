@@ -11,6 +11,7 @@ interface Team {
   league_name?: string;
   city?: string;
   stadium?: string;
+  manager?: string;
   founded_year?: number;
   logo_url?: string;
 }
@@ -107,6 +108,7 @@ export default function TeamsPage() {
                 </div>
                 <div className="mt-auto space-y-1">
                   {team.stadium && <p className="text-xs text-gray-500 truncate">🏟 {team.stadium}</p>}
+                  {team.manager && <p className="text-xs text-gray-500 truncate">👔 {team.manager}</p>}
                   {team.founded_year && <p className="text-xs text-gray-400">Est. {team.founded_year}</p>}
                 </div>
               </div>
