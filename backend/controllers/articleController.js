@@ -7,20 +7,20 @@ exports.getAllArticles = async (req, res) => {
     const { page = 1, limit = 10, league_id, status = 'published' } = req.query;
     const offset = (page - 1) * limit;
 
-    let query = 'SELECT * FROM articles WHERE 1=1';
+    let query = 'SELECT a.*, l.name AS league_name FROM articles a LEFT JOIN leagues l ON a.league_id = l.id WHERE 1=1';
     const params = [];
 
     if (status) {
-      query += ' AND status = ?';
+      query += ' AND a.status = ?';
       params.push(status);
     }
 
     if (league_id) {
-      query += ' AND league_id = ?';
+      query += ' AND a.league_id = ?';
       params.push(league_id);
     }
 
-    query += ' ORDER BY published_at DESC LIMIT ? OFFSET ?';
+    query += ' ORDER BY a.published_at DESC LIMIT ? OFFSET ?';
     params.push(parseInt(limit), offset);
 
     const [articles] = await pool.query(query, params);
@@ -62,7 +62,7 @@ exports.getArticleBySlug = async (req, res) => {
     const { slug } = req.params;
 
     const [articles] = await pool.query(
-      'SELECT * FROM articles WHERE slug = ?',
+      'SELECT a.*, l.name AS league_name FROM articles a LEFT JOIN leagues l ON a.league_id = l.id WHERE a.slug = ?',
       [slug]
     );
 
