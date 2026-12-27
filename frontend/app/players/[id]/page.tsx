@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import StructuredDataSchema from '@/components/StructuredDataSchema';
+import { generatePersonSchema } from '@/lib/seo';
 import Image from 'next/image';
 import { ArrowLeft, Calendar, MapPin, Zap } from 'lucide-react';
 
@@ -159,6 +161,7 @@ export default function PlayerDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <StructuredDataSchema data={generatePersonSchema({ name: player.name, image: player.photo_url, url: `https://soccerbeacon.com/players/${player.id}`, birthDate: (player as any).date_of_birth, nationality: player.nationality, position: player.position })} />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">

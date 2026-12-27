@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import StructuredDataSchema from '@/components/StructuredDataSchema';
+import { generateArticleSchema } from '@/lib/seo';
 import Image from 'next/image';
 import ShareButtons from '@/components/ShareButtons';
 import Comments from '@/components/Comments';
@@ -75,6 +77,7 @@ export default function ArticleDetailsPage() {
 
   return (
     <div>
+      <StructuredDataSchema data={generateArticleSchema({ headline: article.title, description: article.excerpt, image: article.featured_image, author: article.author || 'Soccer Beacon', publishedDate: article.published_at, url: `https://soccerbeacon.com/articles/${article.slug}` })} />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import api from '@/lib/api';
+import StructuredDataSchema from '@/components/StructuredDataSchema';
 import { ArrowLeft, ExternalLink, Trophy, Calendar, Globe } from 'lucide-react';
 
 interface Competition {
@@ -100,6 +101,7 @@ export default function CompetitionDetailPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <StructuredDataSchema data={{ '@context': 'https://schema.org', '@type': 'SportsOrganization', name: competition.name, sport: 'Soccer', url: `https://soccerbeacon.com/competitions/${competition.id}` }} />
       {/* Header */}
       <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">

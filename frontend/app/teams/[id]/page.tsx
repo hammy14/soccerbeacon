@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import StructuredDataSchema from '@/components/StructuredDataSchema';
+import { generateTeamSchema } from '@/lib/seo';
 import Image from 'next/image';
 import { ArrowLeft, Users, Trophy, Calendar, MapPin } from 'lucide-react';
 import dynamic from 'next/dynamic';
@@ -141,6 +143,7 @@ export default function TeamDetailsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <StructuredDataSchema data={generateTeamSchema({ name: team.name, image: team.logo_url, description: team.description, url: `https://soccerbeacon.com/teams/${team.id}`, founded: team.founded_year ? String(team.founded_year) : undefined, location: team.city })} />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">

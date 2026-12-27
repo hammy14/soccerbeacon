@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import StructuredDataSchema from '@/components/StructuredDataSchema';
+import { generateEventSchema } from '@/lib/seo';
 import { ArrowLeft, Clock, MapPin, Users } from 'lucide-react';
 
 interface Match {
@@ -158,6 +160,7 @@ export default function MatchDetailsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <StructuredDataSchema data={generateEventSchema({ name: `${match.home_team_name} vs ${match.away_team_name}`, startDate: match.match_date, homeTeam: match.home_team_name, awayTeam: match.away_team_name, url: `https://soccerbeacon.com/matches/${match.id}`, location: (match as any).venue })} />
       {/* Hero Section */}
       <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">
