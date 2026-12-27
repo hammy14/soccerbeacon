@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import Image from 'next/image';
 import { ArrowLeft, Calendar, MapPin, Zap } from 'lucide-react';
 
 interface PlayerDetail {
@@ -171,9 +172,11 @@ export default function PlayerDetailPage() {
 
           <div className="flex items-start gap-6">
             {player.photo_url ? (
-              <img
+              <Image
                 src={player.photo_url}
                 alt={player.name}
+                width={128}
+                height={128}
                 className="h-32 w-32 rounded-lg object-cover bg-white/10"
               />
             ) : (

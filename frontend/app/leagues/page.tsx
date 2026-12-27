@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
+import Image from 'next/image';
 import { Search, Filter } from 'lucide-react';
 
 interface League {
@@ -275,10 +276,11 @@ export default function LeaguesPage() {
                   {/* Card Header — crest on a neutral background */}
                   <div className="h-32 flex items-center justify-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
                     {league.logo_url ? (
-                      <img
+                      <Image
                         src={league.logo_url}
                         alt={league.name}
-                        loading="lazy"
+                        width={80}
+                        height={80}
                         className="h-20 w-20 object-contain"
                       />
                     ) : (

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import Image from 'next/image';
 import { ArrowLeft, Users, Trophy, Calendar, MapPin } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import FollowButton from '@/components/FollowButton';
@@ -152,9 +153,11 @@ export default function TeamDetailsPage() {
           </Link>
           <div className="flex items-start gap-6">
             {team.logo_url && (
-              <img
+              <Image
                 src={team.logo_url}
                 alt={team.name}
+                width={96}
+                height={96}
                 className="h-24 w-24 object-contain bg-white/10 rounded-lg p-2"
               />
             )}

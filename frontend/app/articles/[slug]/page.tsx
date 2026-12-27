@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '@/lib/api';
+import Image from 'next/image';
 import ShareButtons from '@/components/ShareButtons';
 import Comments from '@/components/Comments';
 
@@ -98,11 +99,15 @@ export default function ArticleDetailsPage() {
       <section className="container py-16">
         <div className="max-w-3xl mx-auto">
           {article.featured_image && (
-            <img
-              src={article.featured_image}
-              alt={article.title}
-              className="w-full h-96 object-cover rounded-lg mb-8"
-            />
+            <div className="relative w-full h-96 mb-8">
+              <Image
+                src={article.featured_image}
+                alt={article.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 768px"
+                className="object-cover rounded-lg"
+              />
+            </div>
           )}
 
           <div className="prose prose-lg max-w-none">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
+import Image from 'next/image';
 
 interface Team {
   id: number;
@@ -90,10 +91,11 @@ export default function TeamsPage() {
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-11 h-11 rounded-full bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 flex items-center justify-center overflow-hidden flex-shrink-0">
                     {team.logo_url ? (
-                      <img
+                      <Image
                         src={team.logo_url}
                         alt={team.name}
-                        loading="lazy"
+                        width={32}
+                        height={32}
                         className="w-8 h-8 object-contain"
                         onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                       />

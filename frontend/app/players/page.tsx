@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
+import Image from 'next/image';
 
 interface Player {
   id: number;
@@ -133,7 +134,7 @@ export default function PlayersPage() {
                   <div className="h-full flex items-center gap-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:shadow-lg hover:border-brand-300 dark:hover:border-brand-700 transition cursor-pointer">
                     <div className="w-12 h-12 rounded-full bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center text-sm font-bold text-brand-700 dark:text-brand-300 flex-shrink-0 overflow-hidden">
                       {player.photo_url ? (
-                        <img src={player.photo_url} alt={player.name} loading="lazy" className="w-12 h-12 rounded-full object-cover" />
+                        <Image src={player.photo_url} alt={player.name} width={48} height={48} className="w-12 h-12 rounded-full object-cover" />
                       ) : (
                         initials || '?'
                       )}

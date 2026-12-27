@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { formatDistanceToNow } from 'date-fns';
 
 interface Article {
@@ -23,11 +24,15 @@ export default function ArticleCard({ article }: { article: Article }) {
     <Link href={`/articles/${article.slug}`}>
       <div className="card overflow-hidden cursor-pointer h-full flex flex-col">
         {article.featured_image ? (
-          <img
-            src={article.featured_image}
-            alt={article.title}
-            className="w-full h-48 object-cover"
-          />
+          <div className="relative w-full h-48">
+            <Image
+              src={article.featured_image}
+              alt={article.title}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover"
+            />
+          </div>
         ) : (
           // Branded placeholder keeps cards uniform when an article has no image.
           <div className="w-full h-48 bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white/90 text-4xl">

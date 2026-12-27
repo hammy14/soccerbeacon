@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Star, Shield, Trophy } from 'lucide-react';
 import api from '@/lib/api';
+import Image from 'next/image';
 
 interface Entity {
   id: number;
@@ -126,7 +127,7 @@ function FavoriteCard({
     <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow flex items-center gap-4">
       <Link href={href} className="flex items-center gap-4 flex-1 min-w-0">
         {entity.logo_url ? (
-          <img src={entity.logo_url} alt={entity.name} className="h-12 w-12 object-contain" />
+          <Image src={entity.logo_url} alt={entity.name} width={48} height={48} className="h-12 w-12 object-contain" />
         ) : (
           <div className="h-12 w-12 rounded-full bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-lg">⚽</div>
         )}
