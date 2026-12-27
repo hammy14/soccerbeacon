@@ -39,7 +39,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     success: 'bg-green-600 text-white',
     error: 'bg-red-600 text-white',
     warning: 'bg-yellow-500 text-white',
-    info: 'bg-blue-600 text-white',
+    info: 'bg-brand-600 text-white',
   };
 
   const typeIcons: Record<ToastType, string> = {

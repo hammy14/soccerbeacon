@@ -130,7 +130,7 @@ export default function PlayerDetailPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading player details...</p>
         </div>
       </div>
@@ -143,7 +143,7 @@ export default function PlayerDetailPage() {
         <div className="container py-12">
           <Link
             href="/players"
-            className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-6"
+            className="inline-flex items-center gap-2 text-brand-600 dark:text-brand-400 hover:underline mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Players
@@ -159,11 +159,11 @@ export default function PlayerDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">
           <Link
             href="/players"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4 transition"
+            className="inline-flex items-center gap-2 text-brand-100 hover:text-white mb-4 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Players
@@ -192,7 +192,7 @@ export default function PlayerDetailPage() {
                 )}
               </div>
 
-              <p className="text-blue-100 text-lg mb-3">{player.position}</p>
+              <p className="text-brand-100 text-lg mb-3">{player.position}</p>
 
               <div className="flex flex-wrap gap-4 text-sm">
                 <div className="flex items-center gap-2">
@@ -212,10 +212,10 @@ export default function PlayerDetailPage() {
               </div>
 
               <div className="mt-4 flex gap-4">
-                <Link href={`/teams/${player.team_id}`} className="btn btn-primary bg-white text-blue-600 hover:bg-blue-50">
+                <Link href={`/teams/${player.team_id}`} className="btn btn-primary bg-white text-brand-600 hover:bg-brand-50">
                   {player.team_name}
                 </Link>
-                <Link href={`/leagues/${player.league_id}`} className="btn border border-white text-white hover:bg-blue-700">
+                <Link href={`/leagues/${player.league_id}`} className="btn border border-white text-white hover:bg-brand-700">
                   {player.league_name}
                 </Link>
               </div>
@@ -254,7 +254,7 @@ export default function PlayerDetailPage() {
           {stats && (
             <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
               <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Goals</p>
-              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.goals}</p>
+              <p className="text-2xl font-bold text-brand-600 dark:text-brand-400">{stats.goals}</p>
             </div>
           )}
         </div>
@@ -269,7 +269,7 @@ export default function PlayerDetailPage() {
                 onClick={() => setActiveTab('overview')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'overview'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -279,7 +279,7 @@ export default function PlayerDetailPage() {
                 onClick={() => setActiveTab('career')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'career'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -289,7 +289,7 @@ export default function PlayerDetailPage() {
                 onClick={() => setActiveTab('transfers')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'transfers'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -299,7 +299,7 @@ export default function PlayerDetailPage() {
                 onClick={() => setActiveTab('events')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'events'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -367,7 +367,7 @@ export default function PlayerDetailPage() {
                       </div>
                       <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                         <p className="text-sm text-gray-600 dark:text-gray-400">Assists</p>
-                        <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.assists}</p>
+                        <p className="text-2xl font-bold text-brand-600 dark:text-brand-400">{stats.assists}</p>
                       </div>
                       <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                         <p className="text-sm text-gray-600 dark:text-gray-400">Minutes</p>
@@ -439,7 +439,7 @@ export default function PlayerDetailPage() {
                           <p className="text-sm text-gray-600 dark:text-gray-400">
                             {new Date(transfer.transfer_date).toLocaleDateString()}
                           </p>
-                          <span className="inline-block px-2 py-1 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                          <span className="inline-block px-2 py-1 rounded text-xs font-medium bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200">
                             {transfer.transfer_type}
                           </span>
                         </div>

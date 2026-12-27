@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en" class="">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Soccer Beacon — Design & Formatting Guide (mock)</title>
+<!--
+  Standalone mock demonstrating recommended formatting for SoccerBeacon.
+  Open directly in a browser. Uses the Tailwind Play CDN so it renders without
+  a build. Everything here is a PROPOSAL — a token-driven, consistent component
+  system to replace the ad-hoc, hardcoded-blue-600 styling in the app today.
+
+  What it fixes (maps to the review):
+   1. Real brand token scale (brand-50..900) instead of hardcoded blue-600.
+   2. Card system: one bordered, equal-height card with consistent padding.
+   3. Badges with dark-mode variants.
+   4. Standardized loading (skeleton) / empty / error states.
+   5. A typographic + spacing scale (one hero pattern, consistent headings).
+-->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          // Single source of truth for the brand accent (blue family, matching
+          // the logo beacon #2563eb). Use brand-* everywhere instead of blue-600.
+          brand: {
+            50:'#eff6ff',100:'#dbeafe',200:'#bfdbfe',300:'#93c5fd',400:'#60a5fa',
+            500:'#3b82f6',600:'#2563eb',700:'#1d4ed8',800:'#1e40af',900:'#1e3a8a',
+          },
+        },
+        borderRadius: { card: '0.75rem' },
+        boxShadow: { card: '0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.06)' },
+      },
+    },
+  };
+</script>
+<style>
+  /* Recommended component classes (would live in globals.css via @apply). */
+  .g-container { max-width: 80rem; margin-inline:auto; padding-inline:1rem; }
+  @media (min-width:640px){ .g-container{ padding-inline:1.5rem; } }
+  /* Card: bordered + subtle shadow + equal height via flex column. */
+  .g-card { display:flex; flex-direction:column; height:100%; background:#fff;
+    border:1px solid #e5e7eb; border-radius:.75rem; box-shadow:0 1px 2px rgba(0,0,0,.04),0 2px 8px rgba(0,0,0,.06);
+    transition:box-shadow .2s, border-color .2s; }
+  .g-card:hover { box-shadow:0 6px 20px rgba(0,0,0,.10); border-color:#93c5fd; }
+  .dark .g-card { background:#1f2937; border-color:#374151; }
+  .dark .g-card:hover { border-color:#1d4ed8; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; }
+</style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors">
+
+<!-- ── Compact nav (recommended header: py-3, not py-4+) ───────────────────── -->
+<header class="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-50">
+  <div class="g-container flex items-center justify-between py-3">
+    <div class="flex items-center gap-2 font-extrabold text-lg">
+      <svg width="26" height="30" viewBox="0 0 60 70" role="img" aria-label="Soccer Beacon">
+        <path d="M20 65 L25 22 L35 22 L40 65Z" class="fill-brand-600"/>
+        <rect x="18" y="62" width="24" height="4" rx="1" class="fill-brand-800"/>
+        <rect x="21" y="16" width="18" height="10" rx="2" class="fill-brand-800"/>
+        <circle cx="30" cy="21" r="6.5" fill="#fff" stroke="#1a1a2e" stroke-width="0.6"/>
+        <path d="M30 16 l3 2.2 -1.1 3.6 -3.8 0 -1.1 -3.6Z" fill="#1a1a2e" opacity="0.85"/>
+        <line x1="30" y1="10" x2="30" y2="2" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="26" y1="10.5" x2="17" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <line x1="34" y1="10.5" x2="43" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <circle cx="30" cy="11" r="10" fill="#facc15" opacity="0.18"/>
+      </svg>
+      <span>Soccer<span class="text-brand-600 dark:text-brand-400">Beacon</span></span>
+      <span class="ml-2 text-[10px] uppercase tracking-wide bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200 px-2 py-0.5 rounded-full">mock</span>
+    </div>
+    <nav class="hidden md:flex gap-6 text-sm text-gray-600 dark:text-gray-300">
+      <a class="hover:text-brand-600" href="#cards">Leagues</a>
+      <a class="hover:text-brand-600" href="#cards">Teams</a>
+      <a class="hover:text-brand-600" href="#cards">Players</a>
+      <a class="hover:text-brand-600" href="#table">Standings</a>
+    </nav>
+    <button id="darkToggle" class="text-sm border border-gray-300 dark:border-gray-600 rounded-lg px-3 py-1.5 hover:bg-gray-100 dark:hover:bg-gray-700">
+      Toggle dark
+    </button>
+  </div>
+</header>
+
+<!-- ── Compact hero (one pattern across all pages: py-8, single brand gradient) ── -->
+<section class="bg-gradient-to-r from-brand-700 to-brand-900 text-white py-8">
+  <div class="g-container">
+    <h1 class="text-3xl font-bold">Design &amp; Formatting Guide</h1>
+    <p class="text-brand-100 mt-1">Recommended, token-driven components for a consistent Soccer Beacon.</p>
+  </div>
+</section>
+
+<main class="g-container py-10 space-y-14">
+
+  <!-- ── 0. Logo: current vs improved ─────────────────────────────────────── -->
+  <section>
+    <h2 class="text-xl font-bold mb-1">0 · Logo</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">
+      Issue: the <strong>“BEACON” wordmark is yellow &amp; thin</strong> → poor contrast on white (WCAG fail), and the ball is tiny.
+      Fix: keep yellow only for the beacon <em>light</em> (rays/glow), set both words in a theme-aware colour (dark/white) with a blue accent, enlarge the ball, and make the weights consistent.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+      <!-- CURRENT on white -->
+      <div class="g-card p-6 items-center">
+        <p class="text-xs uppercase tracking-wide text-red-500 mb-4 self-start">Current · on white (low contrast)</p>
+        <svg width="240" height="54" viewBox="0 0 320 70" role="img" aria-label="current logo">
+          <path d="M22 65 L26 22 L34 22 L38 65Z" fill="#2563eb"/>
+          <rect x="23" y="18" width="14" height="8" rx="2" fill="#2563eb"/>
+          <circle cx="30" cy="22" r="4" fill="#fff" stroke="#1a1a2e" stroke-width="0.5"/>
+          <line x1="30" y1="14" x2="30" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+          <line x1="30" y1="14" x2="16" y2="6" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          <line x1="30" y1="14" x2="44" y2="6" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          <circle cx="30" cy="14" r="8" fill="#facc15" opacity="0.15"/>
+          <text x="65" y="35" font-family="system-ui,sans-serif" font-size="28" font-weight="800" fill="#1a1a2e" letter-spacing="1">SOCCER</text>
+          <text x="65" y="60" font-family="system-ui,sans-serif" font-size="28" font-weight="300" fill="#facc15" letter-spacing="2">BEACON</text>
+        </svg>
+      </div>
+
+      <!-- IMPROVED on white -->
+      <div class="g-card p-6 items-center">
+        <p class="text-xs uppercase tracking-wide text-green-600 mb-4 self-start">Improved · on white</p>
+        <svg width="240" height="54" viewBox="0 0 320 70" role="img" aria-label="improved logo">
+          <!-- beacon mark -->
+          <path d="M21 65 L25.5 20 L34.5 20 L39 65Z" fill="#2563eb"/>
+          <rect x="19" y="62" width="22" height="4" rx="1" fill="#1e40af"/>
+          <rect x="22" y="15" width="16" height="9" rx="2" fill="#1e40af"/>
+          <!-- bigger ball -->
+          <circle cx="30" cy="19.5" r="5.5" fill="#fff" stroke="#1a1a2e" stroke-width="0.6"/>
+          <path d="M30 15.5 l2.6 1.9 -1 3.1 -3.2 0 -1 -3.1Z" fill="#1a1a2e" opacity="0.85"/>
+          <!-- light = yellow only -->
+          <line x1="30" y1="10" x2="30" y2="2" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+          <line x1="27" y1="10.5" x2="19" y2="4" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+          <line x1="33" y1="10.5" x2="41" y2="4" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+          <circle cx="30" cy="11" r="9" fill="#facc15" opacity="0.18"/>
+          <!-- wordmark: legible, two-tone, consistent weight -->
+          <text x="66" y="38" font-family="system-ui,sans-serif" font-size="27" font-weight="800" fill="#1a1a2e" letter-spacing="0.5">SOCCER</text>
+          <text x="66" y="60" font-family="system-ui,sans-serif" font-size="27" font-weight="800" fill="#2563eb" letter-spacing="0.5">BEACON</text>
+        </svg>
+      </div>
+
+      <!-- CURRENT on dark -->
+      <div class="g-card p-6 items-center" style="background:#0f172a;border-color:#1e293b">
+        <p class="text-xs uppercase tracking-wide text-gray-400 mb-4 self-start">Current · on dark</p>
+        <svg width="240" height="54" viewBox="0 0 320 70" role="img" aria-label="current logo dark">
+          <path d="M22 65 L26 22 L34 22 L38 65Z" fill="#2563eb"/>
+          <rect x="23" y="18" width="14" height="8" rx="2" fill="#2563eb"/>
+          <circle cx="30" cy="22" r="4" fill="#fff"/>
+          <line x1="30" y1="14" x2="30" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+          <line x1="30" y1="14" x2="16" y2="6" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          <line x1="30" y1="14" x2="44" y2="6" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          <text x="65" y="35" font-family="system-ui,sans-serif" font-size="28" font-weight="800" fill="#ffffff" letter-spacing="1">SOCCER</text>
+          <text x="65" y="60" font-family="system-ui,sans-serif" font-size="28" font-weight="300" fill="#facc15" letter-spacing="2">BEACON</text>
+        </svg>
+      </div>
+
+      <!-- IMPROVED on dark -->
+      <div class="g-card p-6 items-center" style="background:#0f172a;border-color:#1e293b">
+        <p class="text-xs uppercase tracking-wide text-green-400 mb-4 self-start">Improved · on dark</p>
+        <svg width="240" height="54" viewBox="0 0 320 70" role="img" aria-label="improved logo dark">
+          <path d="M21 65 L25.5 20 L34.5 20 L39 65Z" fill="#3b82f6"/>
+          <rect x="19" y="62" width="22" height="4" rx="1" fill="#60a5fa"/>
+          <rect x="22" y="15" width="16" height="9" rx="2" fill="#60a5fa"/>
+          <circle cx="30" cy="19.5" r="5.5" fill="#fff"/>
+          <path d="M30 15.5 l2.6 1.9 -1 3.1 -3.2 0 -1 -3.1Z" fill="#1a1a2e" opacity="0.85"/>
+          <line x1="30" y1="10" x2="30" y2="2" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+          <line x1="27" y1="10.5" x2="19" y2="4" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+          <line x1="33" y1="10.5" x2="41" y2="4" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" opacity="0.85"/>
+          <circle cx="30" cy="11" r="9" fill="#facc15" opacity="0.18"/>
+          <text x="66" y="38" font-family="system-ui,sans-serif" font-size="27" font-weight="800" fill="#ffffff" letter-spacing="0.5">SOCCER</text>
+          <text x="66" y="60" font-family="system-ui,sans-serif" font-size="27" font-weight="800" fill="#60a5fa" letter-spacing="0.5">BEACON</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- icon / favicon variants -->
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-400 mt-6 mb-2">Icon / favicon (improved — bigger ball, cleaner rays)</h3>
+    <div class="flex items-center gap-4">
+      <div class="g-card p-3"><svg width="48" height="56" viewBox="0 0 60 70" role="img" aria-label="icon">
+        <path d="M20 65 L25 22 L35 22 L40 65Z" fill="#2563eb"/>
+        <rect x="18" y="62" width="24" height="4" rx="1" fill="#1e40af"/>
+        <rect x="21" y="16" width="18" height="10" rx="2" fill="#1e40af"/>
+        <circle cx="30" cy="21" r="6.5" fill="#fff" stroke="#1a1a2e" stroke-width="0.6"/>
+        <path d="M30 16 l3 2.2 -1.1 3.6 -3.8 0 -1.1 -3.6Z" fill="#1a1a2e" opacity="0.85"/>
+        <line x1="30" y1="10" x2="30" y2="2" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="26" y1="10.5" x2="17" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <line x1="34" y1="10.5" x2="43" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <circle cx="30" cy="11" r="10" fill="#facc15" opacity="0.18"/>
+      </svg></div>
+      <div class="g-card p-3" style="background:#0f172a;border-color:#1e293b"><svg width="48" height="56" viewBox="0 0 60 70" role="img" aria-label="icon dark">
+        <path d="M20 65 L25 22 L35 22 L40 65Z" fill="#3b82f6"/>
+        <rect x="18" y="62" width="24" height="4" rx="1" fill="#60a5fa"/>
+        <rect x="21" y="16" width="18" height="10" rx="2" fill="#60a5fa"/>
+        <circle cx="30" cy="21" r="6.5" fill="#fff"/>
+        <path d="M30 16 l3 2.2 -1.1 3.6 -3.8 0 -1.1 -3.6Z" fill="#1a1a2e" opacity="0.85"/>
+        <line x1="30" y1="10" x2="30" y2="2" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="26" y1="10.5" x2="17" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <line x1="34" y1="10.5" x2="43" y2="4" stroke="#facc15" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+        <circle cx="30" cy="11" r="10" fill="#facc15" opacity="0.18"/>
+      </svg></div>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Ball enlarged (r 4 → 6.5) so it reads as a favicon; rays trimmed to 3 for clarity at 16–32px.</p>
+    </div>
+  </section>
+
+  <!-- ── 1. Color tokens ──────────────────────────────────────────────────── -->
+  <section>
+    <h2 class="text-xl font-bold mb-1">1 · Brand color scale</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Replace 30 files of hardcoded <code>blue-600</code> with one <code>brand-*</code> scale. Change the brand once, everywhere updates.</p>
+    <div class="flex flex-wrap gap-2">
+      <div class="text-center"><div class="w-16 h-12 rounded bg-brand-50 border"></div><span class="text-xs">50</span></div>
+      <div class="text-center"><div class="w-16 h-12 rounded bg-brand-100"></div><span class="text-xs">100</span></div>
+      <div class="text-center"><div class="w-16 h-12 rounded bg-brand-300"></div><span class="text-xs">300</span></div>
+      <div class="text-center"><div class="w-16 h-12 rounded bg-brand-500"></div><span class="text-xs">500</span></div>
+      <div class="text-center"><div class="w-16 h-12 rounded bg-brand-600 ring-2 ring-offset-2 ring-brand-600"></div><span class="text-xs font-bold">600 ·️ primary</span></div>
+      <div class="text-center"><div class="w-16 h-12 rounded bg-brand-700"></div><span class="text-xs">700</span></div>
+      <div class="text-center"><div class="w-16 h-12 rounded bg-brand-900"></div><span class="text-xs">900</span></div>
+    </div>
+  </section>
+
+  <!-- ── 2. Typography + spacing scale ────────────────────────────────────── -->
+  <section>
+    <h2 class="text-xl font-bold mb-1">2 · Typography scale</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Fixed roles instead of ad-hoc sizes. Page title = 3xl, section = xl, card title = base/lg.</p>
+    <div class="g-card p-6 gap-2">
+      <p class="text-3xl font-bold">Page title · text-3xl</p>
+      <p class="text-xl font-bold">Section heading · text-xl</p>
+      <p class="text-lg font-semibold">Card title · text-lg</p>
+      <p class="text-base">Body copy · text-base, leading-relaxed, max-w-prose for articles.</p>
+      <p class="text-sm text-gray-500 dark:text-gray-400">Meta / caption · text-sm muted.</p>
+    </div>
+  </section>
+
+  <!-- ── 3. Buttons ───────────────────────────────────────────────────────── -->
+  <section>
+    <h2 class="text-xl font-bold mb-4">3 · Buttons</h2>
+    <div class="flex flex-wrap gap-3">
+      <button class="px-4 py-2 rounded-lg font-medium bg-brand-600 text-white hover:bg-brand-700 transition">Primary</button>
+      <button class="px-4 py-2 rounded-lg font-medium bg-gray-200 text-gray-900 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 transition">Secondary</button>
+      <button class="px-4 py-2 rounded-lg font-medium ring-1 ring-brand-500 text-brand-700 dark:text-brand-300 hover:bg-brand-50 dark:hover:bg-brand-900/30 transition">Ghost / outline</button>
+      <button disabled class="px-4 py-2 rounded-lg font-medium bg-brand-600 text-white opacity-50">Disabled</button>
+    </div>
+  </section>
+
+  <!-- ── 4. Badges (WITH dark variants — current app lacks these) ──────────── -->
+  <section>
+    <h2 class="text-xl font-bold mb-1">4 · Badges</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Add dark-mode variants (today they're light-only and wash out in dark mode).</p>
+    <div class="flex flex-wrap gap-2">
+      <span class="px-3 py-1 rounded-full text-sm font-medium bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200">Premier League</span>
+      <span class="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">Live</span>
+      <span class="px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200">Draft</span>
+      <span class="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200">Finished</span>
+    </div>
+  </section>
+
+  <!-- ── 5. Card system — equal height, bordered, consistent ──────────────── -->
+  <section id="cards">
+    <h2 class="text-xl font-bold mb-1">5 · Card system (equal height, bordered)</h2>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">One <code>.g-card</code> flex-column card → uniform rows, crest-forward, no ragged grid. Used for leagues, teams, players, competitions, articles.</p>
+
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-2">Leagues / Competitions</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <!-- crest on NEUTRAL background, not a colored block -->
+      <a class="g-card overflow-hidden">
+        <div class="h-28 flex items-center justify-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
+          <div class="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center text-2xl font-bold">PL</div>
+        </div>
+        <div class="p-4 flex flex-col flex-1">
+          <p class="font-semibold">Premier League</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">England · UEFA</p>
+          <div class="mt-auto pt-3 text-sm text-brand-600 dark:text-brand-400 font-medium">View details →</div>
+        </div>
+      </a>
+      <a class="g-card overflow-hidden">
+        <div class="h-28 flex items-center justify-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
+          <div class="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center text-2xl font-bold">CL</div>
+        </div>
+        <div class="p-4 flex flex-col flex-1">
+          <p class="font-semibold">UEFA Champions League</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Continental · UEFA</p>
+          <div class="mt-auto pt-3 text-sm text-brand-600 dark:text-brand-400 font-medium">View details →</div>
+        </div>
+      </a>
+      <a class="g-card overflow-hidden">
+        <div class="h-28 flex items-center justify-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
+          <div class="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center text-2xl font-bold">SA</div>
+        </div>
+        <div class="p-4 flex flex-col flex-1">
+          <p class="font-semibold">Serie A</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Italy · UEFA</p>
+          <div class="mt-auto pt-3 text-sm text-brand-600 dark:text-brand-400 font-medium">View details →</div>
+        </div>
+      </a>
+      <a class="g-card overflow-hidden">
+        <div class="h-28 flex items-center justify-center bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
+          <div class="w-16 h-16 rounded-full bg-brand-600 text-white flex items-center justify-center text-2xl font-bold">BL</div>
+        </div>
+        <div class="p-4 flex flex-col flex-1">
+          <p class="font-semibold">Bundesliga</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400">Germany · UEFA</p>
+          <div class="mt-auto pt-3 text-sm text-brand-600 dark:text-brand-400 font-medium">View details →</div>
+        </div>
+      </a>
+    </div>
+
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-2">Teams (crest + manager + stadium, equal height)</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="g-card p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 rounded-full bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 flex items-center justify-center font-bold text-brand-700 dark:text-brand-300">ARS</div>
+          <div class="min-w-0"><p class="font-semibold truncate">Arsenal</p><p class="text-xs text-gray-500 truncate">London</p></div>
+        </div>
+        <div class="mt-auto space-y-1 text-xs text-gray-500">
+          <p class="truncate">🏟 Emirates Stadium</p>
+          <p class="truncate">👔 Mikel Arteta</p>
+          <p class="text-gray-400">Est. 1886</p>
+        </div>
+      </div>
+      <div class="g-card p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 rounded-full bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 flex items-center justify-center font-bold text-brand-700 dark:text-brand-300">LIV</div>
+          <div class="min-w-0"><p class="font-semibold truncate">Liverpool</p><p class="text-xs text-gray-500 truncate">Liverpool</p></div>
+        </div>
+        <div class="mt-auto space-y-1 text-xs text-gray-500">
+          <p class="truncate">🏟 Anfield</p>
+          <p class="truncate">👔 Arne Slot</p>
+          <p class="text-gray-400">Est. 1892</p>
+        </div>
+      </div>
+      <div class="g-card p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 rounded-full bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 flex items-center justify-center font-bold text-brand-700 dark:text-brand-300">MCI</div>
+          <div class="min-w-0"><p class="font-semibold truncate">Manchester City</p><p class="text-xs text-gray-500 truncate">Manchester</p></div>
+        </div>
+        <div class="mt-auto space-y-1 text-xs text-gray-500">
+          <p class="truncate">🏟 Etihad Stadium</p>
+          <p class="truncate">👔 Pep Guardiola</p>
+          <p class="text-gray-400">Est. 1880</p>
+        </div>
+      </div>
+      <div class="g-card p-5">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="w-11 h-11 rounded-full bg-gray-50 dark:bg-gray-900 border border-gray-100 dark:border-gray-700 flex items-center justify-center font-bold text-brand-700 dark:text-brand-300">TOT</div>
+          <div class="min-w-0"><p class="font-semibold truncate">Tottenham Hotspur</p><p class="text-xs text-gray-500 truncate">London</p></div>
+        </div>
+        <div class="mt-auto space-y-1 text-xs text-gray-500">
+          <p class="truncate">🏟 Tottenham Hotspur Stadium</p>
+          <p class="truncate">👔 Ange Postecoglou</p>
+          <p class="text-gray-400">Est. 1882</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-2">Players (initials avatar, position badge)</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+      <div class="g-card p-4 !flex-row items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold shrink-0">MS</div>
+        <div class="min-w-0">
+          <p class="font-bold truncate">Mohamed Salah</p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="px-2 py-0.5 rounded text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200">Forward</span>
+            <span class="text-xs text-gray-400">#11</span>
+          </div>
+          <p class="text-sm text-gray-500 truncate">Liverpool · Egypt</p>
+        </div>
+      </div>
+      <div class="g-card p-4 !flex-row items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold shrink-0">EH</div>
+        <div class="min-w-0">
+          <p class="font-bold truncate">Erling Haaland</p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="px-2 py-0.5 rounded text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200">Forward</span>
+            <span class="text-xs text-gray-400">#9</span>
+          </div>
+          <p class="text-sm text-gray-500 truncate">Manchester City · Norway</p>
+        </div>
+      </div>
+      <div class="g-card p-4 !flex-row items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center font-bold shrink-0">BS</div>
+        <div class="min-w-0">
+          <p class="font-bold truncate">Bukayo Saka</p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <span class="px-2 py-0.5 rounded text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200">Forward</span>
+            <span class="text-xs text-gray-400">#7</span>
+          </div>
+          <p class="text-sm text-gray-500 truncate">Arsenal · England</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-400 mb-2">Article (uniform height, league badge, placeholder)</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <a class="g-card overflow-hidden">
+        <div class="h-40 bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white/90 text-4xl">⚽</div>
+        <div class="p-5 flex flex-col flex-1">
+          <span class="self-start mb-2 px-2 py-1 rounded text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200">Bundesliga</span>
+          <p class="font-bold text-lg leading-snug">Bundesliga Season Preview</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 flex-1">Can anyone break the Bavarian grip? A look at the title race…</p>
+          <p class="text-xs text-gray-400 mt-3">2 days ago · 3 min read</p>
+        </div>
+      </a>
+      <a class="g-card overflow-hidden">
+        <div class="h-40 bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white/90 text-4xl">⚽</div>
+        <div class="p-5 flex flex-col flex-1">
+          <span class="self-start mb-2 px-2 py-1 rounded text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200">Premier League</span>
+          <p class="font-bold text-lg leading-snug">Player Profile: Mohamed Salah</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 flex-1">How the Egyptian redefined an era at Anfield.</p>
+          <p class="text-xs text-gray-400 mt-3">5 days ago · 2 min read</p>
+        </div>
+      </a>
+      <a class="g-card overflow-hidden">
+        <div class="h-40 bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white/90 text-4xl">⚽</div>
+        <div class="p-5 flex flex-col flex-1">
+          <span class="self-start mb-2 px-2 py-1 rounded text-xs font-medium bg-brand-100 text-brand-800 dark:bg-brand-900 dark:text-brand-200">Primeira Liga</span>
+          <p class="font-bold text-lg leading-snug">Match Preview: Sporting vs Estoril</p>
+          <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 flex-1">Title-chasing Sporting host Estoril at the Alvalade.</p>
+          <p class="text-xs text-gray-400 mt-3">1 week ago · 2 min read</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ── 6. Standings table ───────────────────────────────────────────────── -->
+  <section id="table">
+    <h2 class="text-xl font-bold mb-4">6 · Standings table (zebra, sticky header, right-aligned numerics)</h2>
+    <div class="g-card overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-900/40 text-gray-500 dark:text-gray-400">
+          <tr>
+            <th class="text-left font-semibold py-3 px-4">#</th>
+            <th class="text-left font-semibold py-3 px-4">Team</th>
+            <th class="text-right font-semibold py-3 px-4">P</th>
+            <th class="text-right font-semibold py-3 px-4">W</th>
+            <th class="text-right font-semibold py-3 px-4">GD</th>
+            <th class="text-right font-semibold py-3 px-4">Pts</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="border-t border-gray-100 dark:border-gray-700"><td class="py-3 px-4 font-semibold">1</td><td class="py-3 px-4">Liverpool</td><td class="py-3 px-4 text-right tabular-nums">20</td><td class="py-3 px-4 text-right tabular-nums">15</td><td class="py-3 px-4 text-right tabular-nums">+28</td><td class="py-3 px-4 text-right font-bold">48</td></tr>
+          <tr class="border-t border-gray-100 dark:border-gray-700 bg-gray-50/60 dark:bg-gray-900/30"><td class="py-3 px-4 font-semibold">2</td><td class="py-3 px-4">Arsenal</td><td class="py-3 px-4 text-right tabular-nums">20</td><td class="py-3 px-4 text-right tabular-nums">13</td><td class="py-3 px-4 text-right tabular-nums">+19</td><td class="py-3 px-4 text-right font-bold">43</td></tr>
+          <tr class="border-t border-gray-100 dark:border-gray-700"><td class="py-3 px-4 font-semibold">3</td><td class="py-3 px-4">Manchester City</td><td class="py-3 px-4 text-right tabular-nums">20</td><td class="py-3 px-4 text-right tabular-nums">12</td><td class="py-3 px-4 text-right tabular-nums">+17</td><td class="py-3 px-4 text-right font-bold">40</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── 7. States: loading / empty / error ───────────────────────────────── -->
+  <section>
+    <h2 class="text-xl font-bold mb-4">7 · Standardized states</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- loading skeleton -->
+      <div class="g-card p-5">
+        <p class="text-xs uppercase tracking-wide text-gray-400 mb-3">Loading</p>
+        <div class="animate-pulse space-y-3">
+          <div class="h-11 w-11 rounded-full bg-gray-200 dark:bg-gray-700"></div>
+          <div class="h-3 w-3/4 bg-gray-200 dark:bg-gray-700 rounded"></div>
+          <div class="h-3 w-1/2 bg-gray-200 dark:bg-gray-700 rounded"></div>
+        </div>
+      </div>
+      <!-- empty -->
+      <div class="g-card p-5 items-center justify-center text-center">
+        <p class="text-xs uppercase tracking-wide text-gray-400 mb-3 self-start">Empty</p>
+        <div class="text-4xl mb-2 text-gray-300 dark:text-gray-600">⚽</div>
+        <p class="text-gray-500 dark:text-gray-400 text-sm">No articles for this league yet.</p>
+      </div>
+      <!-- error with retry -->
+      <div class="g-card p-5 items-center justify-center text-center">
+        <p class="text-xs uppercase tracking-wide text-gray-400 mb-3 self-start">Error</p>
+        <p class="text-red-600 text-sm mb-3">Couldn’t load data.</p>
+        <button class="px-4 py-2 rounded-lg font-medium bg-brand-600 text-white hover:bg-brand-700">Try again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Summary of recommendations ───────────────────────────────────────── -->
+  <section class="g-card p-6">
+    <h2 class="text-xl font-bold mb-3">Adoption checklist</h2>
+    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700 dark:text-gray-300">
+      <li>Add the <code>brand</code> color scale to <code>tailwind.config.js</code>; replace hardcoded <code>blue-600</code> (30 files) with <code>brand-600</code>.</li>
+      <li>Promote this card to a single <code>.card</code> in <code>globals.css</code> (border + shadow + flex-column equal height); delete per-page inline card markup; use <code>LeagueCard</code>/<code>MatchCard</code> everywhere.</li>
+      <li>Give <code>.badge-*</code> dark-mode variants.</li>
+      <li>Standardize loading (reuse <code>Skeleton</code>), empty, and error+retry states into small shared components.</li>
+      <li>Lock a type scale (page 3xl / section xl / card lg) and one hero pattern (<code>py-8</code>, brand gradient).</li>
+      <li>Right-align + <code>tabular-nums</code> for all numeric table columns.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer class="g-container py-8 text-center text-xs text-gray-400">
+  Soccer Beacon — formatting mock · proposal only, not wired to the app.
+</footer>
+
+<script>
+  // Dark-mode toggle for the mock.
+  const root = document.documentElement;
+  if (matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+  document.getElementById('darkToggle').addEventListener('click', () => root.classList.toggle('dark'));
+</script>
+</body>
+</html>

@@ -57,11 +57,11 @@ export default function Header() {
         {/* Desktop nav */}
         <nav className="hidden md:flex gap-8 items-center">
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
+            <Link key={link.href} href={link.href} className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
               {link.label}
             </Link>
           ))}
-          <Link href="/search" className="hover:text-blue-600 dark:hover:text-blue-400 transition-colors" aria-label="Search">
+          <Link href="/search" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors" aria-label="Search">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -74,10 +74,10 @@ export default function Header() {
           <ThemeToggle />
           {user ? (
             <>
-              <Link href="/favorites" className="text-sm text-gray-600 hover:text-blue-600 dark:text-gray-300">
+              <Link href="/favorites" className="text-sm text-gray-600 hover:text-brand-600 dark:text-gray-300">
                 Favorites
               </Link>
-              <Link href="/profile" className="text-sm text-gray-600 hover:text-blue-600">
+              <Link href="/profile" className="text-sm text-gray-600 hover:text-brand-600">
                 {user.email}
               </Link>
               <button onClick={logout} className="btn btn-secondary text-sm">
@@ -144,7 +144,7 @@ export default function Header() {
               key={link.href}
               href={link.href}
               onClick={() => setMobileOpen(false)}
-              className="px-6 py-3 text-gray-800 hover:bg-blue-50 hover:text-blue-600 transition-colors text-lg font-medium"
+              className="px-6 py-3 text-gray-800 hover:bg-brand-50 hover:text-brand-600 transition-colors text-lg font-medium"
             >
               {link.label}
             </Link>
@@ -154,10 +154,10 @@ export default function Header() {
         <div className="border-t mt-2 p-4">
           {user ? (
             <div className="space-y-3">
-              <Link href="/favorites" onClick={() => setMobileOpen(false)} className="block text-sm text-gray-600 hover:text-blue-600 dark:text-gray-300">
+              <Link href="/favorites" onClick={() => setMobileOpen(false)} className="block text-sm text-gray-600 hover:text-brand-600 dark:text-gray-300">
                 Favorites
               </Link>
-              <Link href="/profile" onClick={() => setMobileOpen(false)} className="block text-sm text-gray-500 truncate hover:text-blue-600">
+              <Link href="/profile" onClick={() => setMobileOpen(false)} className="block text-sm text-gray-500 truncate hover:text-brand-600">
                 {user.email}
               </Link>
               <button

@@ -99,7 +99,7 @@ export default function ProfilePage() {
           <div className="flex justify-between py-2">
             <dt className="text-gray-500">Role</dt>
             <dd>
-              <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded capitalize">
+              <span className="bg-brand-100 text-brand-800 text-xs px-2 py-1 rounded capitalize">
                 {user.role}
               </span>
             </dd>

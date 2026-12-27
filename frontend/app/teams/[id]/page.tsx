@@ -112,7 +112,7 @@ export default function TeamDetailsPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading team details...</p>
         </div>
       </div>
@@ -125,7 +125,7 @@ export default function TeamDetailsPage() {
         <div className="container py-12">
           <Link
             href="/teams"
-            className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-6"
+            className="inline-flex items-center gap-2 text-brand-600 dark:text-brand-400 hover:underline mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Teams
@@ -141,11 +141,11 @@ export default function TeamDetailsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">
           <Link
             href="/teams"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4 transition"
+            className="inline-flex items-center gap-2 text-brand-100 hover:text-white mb-4 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Teams
@@ -164,19 +164,19 @@ export default function TeamDetailsPage() {
                 <FollowButton entityType="team" entityId={team.id} />
               </div>
               {team.city && (
-                <p className="text-blue-100 flex items-center gap-2">
+                <p className="text-brand-100 flex items-center gap-2">
                   <MapPin className="w-4 h-4" />
                   {team.city}, {team.country}
                 </p>
               )}
               {team.founded_year && (
-                <p className="text-blue-100 flex items-center gap-2 mt-1">
+                <p className="text-brand-100 flex items-center gap-2 mt-1">
                   <Calendar className="w-4 h-4" />
                   Founded {team.founded_year}
                 </p>
               )}
               {team.manager && (
-                <p className="text-blue-100 flex items-center gap-2 mt-1">
+                <p className="text-brand-100 flex items-center gap-2 mt-1">
                   <Users className="w-4 h-4" />
                   Manager: {team.manager}
                 </p>
@@ -190,7 +190,7 @@ export default function TeamDetailsPage() {
       {team.latitude != null && team.longitude != null && (
         <section className="container pt-8">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-blue-600" /> Stadium Location
+            <MapPin className="w-5 h-5 text-brand-600" /> Stadium Location
           </h2>
           <div className="h-72 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 shadow">
             <StadiumMap lat={Number(team.latitude)} lng={Number(team.longitude)} label={team.stadium || team.stadium_name || team.name} />
@@ -255,7 +255,7 @@ export default function TeamDetailsPage() {
                 onClick={() => setActiveTab('matches')}
                 className={`flex-1 px-6 py-4 font-semibold transition flex items-center justify-center gap-2 ${
                   activeTab === 'matches'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -266,7 +266,7 @@ export default function TeamDetailsPage() {
                 onClick={() => setActiveTab('roster')}
                 className={`flex-1 px-6 py-4 font-semibold transition flex items-center justify-center gap-2 ${
                   activeTab === 'roster'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -278,7 +278,7 @@ export default function TeamDetailsPage() {
                   onClick={() => setActiveTab('stats')}
                   className={`flex-1 px-6 py-4 font-semibold transition ${
                     activeTab === 'stats'
-                      ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                      ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -359,7 +359,7 @@ export default function TeamDetailsPage() {
                             <div className="flex-1">
                               <div className="flex items-center gap-2">
                                 {player.number && (
-                                  <span className="inline-block w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                                  <span className="inline-block w-6 h-6 bg-brand-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
                                     {player.number}
                                   </span>
                                 )}
@@ -404,7 +404,7 @@ export default function TeamDetailsPage() {
                   </div>
                   <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Goals For</p>
-                    <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{stats.goals_for}</p>
+                    <p className="text-2xl font-bold text-brand-600 dark:text-brand-400">{stats.goals_for}</p>
                   </div>
                   <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-1">Goals Against</p>

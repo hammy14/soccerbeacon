@@ -6,6 +6,29 @@ interface LogoProps {
   theme?: 'dark' | 'light';
 }
 
+// Beacon mark — reused by both variants. Yellow is reserved for the beacon
+// *light* (rays + glow); the tower/lamp use the brand blue, which keeps the
+// mark legible on any background.
+function BeaconMark({ beacon, beaconDark }: { beacon: string; beaconDark: string }) {
+  return (
+    <>
+      {/* tower */}
+      <path d="M21 65 L25.5 20 L34.5 20 L39 65Z" fill={beacon} />
+      <rect x="19" y="62" width="22" height="4" rx="1" fill={beaconDark} />
+      {/* lamp housing */}
+      <rect x="22" y="15" width="16" height="9" rx="2" fill={beaconDark} />
+      {/* soccer ball (enlarged for legibility) */}
+      <circle cx="30" cy="19.5" r="5.5" fill="#ffffff" stroke="#1a1a2e" strokeWidth="0.6" />
+      <path d="M30 15.5 l2.6 1.9 -1 3.1 -3.2 0 -1 -3.1Z" fill="#1a1a2e" opacity="0.85" />
+      {/* light = yellow only, 3 clean rays + glow */}
+      <line x1="30" y1="10" x2="30" y2="2" stroke="#facc15" strokeWidth="3" strokeLinecap="round" />
+      <line x1="27" y1="10.5" x2="19" y2="4" stroke="#facc15" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
+      <line x1="33" y1="10.5" x2="41" y2="4" stroke="#facc15" strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
+      <circle cx="30" cy="11" r="9" fill="#facc15" opacity="0.18" />
+    </>
+  );
+}
+
 export default function Logo({
   className = '',
   width,
@@ -13,9 +36,13 @@ export default function Logo({
   variant = 'full',
   theme = 'light',
 }: LogoProps) {
-  const textColor = theme === 'dark' ? '#ffffff' : '#1a1a2e';
-  const accentColor = '#facc15';
-  const beaconColor = '#2563eb';
+  const isDark = theme === 'dark';
+  const textColor = isDark ? '#ffffff' : '#1a1a2e';
+  const beacon = isDark ? '#3b82f6' : '#2563eb';
+  const beaconDark = isDark ? '#60a5fa' : '#1e40af';
+  // "BEACON" in brand blue reads on both light and dark (fixes the old
+  // yellow-on-white contrast problem).
+  const beaconWord = isDark ? '#60a5fa' : '#2563eb';
 
   if (variant === 'icon') {
     const w = width || 40;
@@ -31,27 +58,7 @@ export default function Logo({
         aria-label="Soccer Beacon logo"
         role="img"
       >
-        {/* Beacon tower */}
-        <path d="M22 65 L26 22 L34 22 L38 65Z" fill={beaconColor} />
-        <rect x="20" y="62" width="20" height="4" rx="1" fill={beaconColor} opacity="0.8" />
-
-        {/* Beacon lamp housing */}
-        <rect x="23" y="18" width="14" height="8" rx="2" fill={beaconColor} />
-        <rect x="25" y="19" width="10" height="6" rx="1" fill={accentColor} opacity="0.4" />
-
-        {/* Soccer ball in lamp */}
-        <circle cx="30" cy="22" r="4" fill="white" />
-        <path d="M30 18.5 L31.8 20.5 L31 22.8 L29 22.8 L28.2 20.5Z" fill="#1a1a2e" opacity="0.25" />
-
-        {/* Light rays */}
-        <line x1="30" y1="14" x2="30" y2="4" stroke={accentColor} strokeWidth="3" strokeLinecap="round" />
-        <line x1="30" y1="14" x2="16" y2="6" stroke={accentColor} strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-        <line x1="30" y1="14" x2="44" y2="6" stroke={accentColor} strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-        <line x1="30" y1="16" x2="10" y2="12" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
-        <line x1="30" y1="16" x2="50" y2="12" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
-
-        {/* Glow */}
-        <circle cx="30" cy="14" r="8" fill={accentColor} opacity="0.15" />
+        <BeaconMark beacon={beacon} beaconDark={beaconDark} />
       </svg>
     );
   }
@@ -70,50 +77,28 @@ export default function Logo({
       aria-label="Soccer Beacon logo"
       role="img"
     >
-      {/* Beacon tower */}
-      <path d="M22 65 L26 22 L34 22 L38 65Z" fill={beaconColor} />
-      <rect x="20" y="62" width="20" height="4" rx="1" fill={beaconColor} opacity="0.8" />
+      <BeaconMark beacon={beacon} beaconDark={beaconDark} />
 
-      {/* Beacon lamp housing */}
-      <rect x="23" y="18" width="14" height="8" rx="2" fill={beaconColor} />
-      <rect x="25" y="19" width="10" height="6" rx="1" fill={accentColor} opacity="0.4" />
-
-      {/* Soccer ball in lamp */}
-      <circle cx="30" cy="22" r="4" fill="white" />
-      <path d="M30 18.5 L31.8 20.5 L31 22.8 L29 22.8 L28.2 20.5Z" fill="#1a1a2e" opacity="0.25" />
-
-      {/* Light rays */}
-      <line x1="30" y1="14" x2="30" y2="4" stroke={accentColor} strokeWidth="3" strokeLinecap="round" />
-      <line x1="30" y1="14" x2="16" y2="6" stroke={accentColor} strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-      <line x1="30" y1="14" x2="44" y2="6" stroke={accentColor} strokeWidth="2.5" strokeLinecap="round" opacity="0.7" />
-      <line x1="30" y1="16" x2="10" y2="12" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
-      <line x1="30" y1="16" x2="50" y2="12" stroke={accentColor} strokeWidth="1.5" strokeLinecap="round" opacity="0.4" />
-
-      {/* Glow */}
-      <circle cx="30" cy="14" r="8" fill={accentColor} opacity="0.15" />
-
-      {/* Text: SOCCER */}
+      {/* Wordmark — consistent weight, theme-aware, legible two-tone */}
       <text
-        x="65"
-        y="35"
+        x="66"
+        y="38"
         fontFamily="system-ui, -apple-system, sans-serif"
-        fontSize="28"
+        fontSize="27"
         fontWeight="800"
         fill={textColor}
-        letterSpacing="1"
+        letterSpacing="0.5"
       >
         SOCCER
       </text>
-
-      {/* Text: BEACON */}
       <text
-        x="65"
+        x="66"
         y="60"
         fontFamily="system-ui, -apple-system, sans-serif"
-        fontSize="28"
-        fontWeight="300"
-        fill={accentColor}
-        letterSpacing="2"
+        fontSize="27"
+        fontWeight="800"
+        fill={beaconWord}
+        letterSpacing="0.5"
       >
         BEACON
       </text>

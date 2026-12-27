@@ -122,7 +122,7 @@ export default function PushNotificationSetup() {
   }
 
   return (
-    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+    <div className="bg-brand-50 dark:bg-brand-900/20 border border-brand-200 dark:border-brand-800 rounded-lg p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {isSubscribed ? (
@@ -139,7 +139,7 @@ export default function PushNotificationSetup() {
             </>
           ) : (
             <>
-              <Bell size={20} className="text-blue-600 dark:text-blue-400" />
+              <Bell size={20} className="text-brand-600 dark:text-brand-400" />
               <div>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">
                   Enable Notifications
@@ -158,7 +158,7 @@ export default function PushNotificationSetup() {
           className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
             isSubscribed
               ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 hover:bg-red-200 dark:hover:bg-red-800'
-              : 'bg-blue-600 dark:bg-blue-700 text-white hover:bg-blue-700 dark:hover:bg-blue-600'
+              : 'bg-brand-600 dark:bg-brand-700 text-white hover:bg-brand-700 dark:hover:bg-brand-600'
           } disabled:opacity-50 disabled:cursor-not-allowed`}
         >
           {isLoading ? 'Loading...' : isSubscribed ? 'Disable' : 'Enable'}

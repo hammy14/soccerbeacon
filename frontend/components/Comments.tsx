@@ -114,7 +114,7 @@ export default function Comments({ articleId }: CommentsProps) {
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder="Write a comment..."
-            className="w-full px-4 py-3 border dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full px-4 py-3 border dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 resize-none focus:ring-2 focus:ring-brand-500 focus:border-transparent"
             rows={3}
             maxLength={2000}
           />
@@ -132,8 +132,8 @@ export default function Comments({ articleId }: CommentsProps) {
       ) : (
         <div className="mb-8 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
           <p className="text-gray-500 dark:text-gray-400">
-            <a href="/login" className="text-blue-600 hover:underline">Log in</a> or{' '}
-            <a href="/register" className="text-blue-600 hover:underline">create an account</a> to comment.
+            <a href="/login" className="text-brand-600 hover:underline">Log in</a> or{' '}
+            <a href="/register" className="text-brand-600 hover:underline">create an account</a> to comment.
           </p>
         </div>
       )}
@@ -153,7 +153,7 @@ export default function Comments({ articleId }: CommentsProps) {
               <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
                 <div className="flex justify-between items-start mb-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center text-sm font-bold text-blue-600 dark:text-blue-300">
+                    <div className="w-8 h-8 bg-brand-100 dark:bg-brand-900 rounded-full flex items-center justify-center text-sm font-bold text-brand-600 dark:text-brand-300">
                       {comment.user_name?.charAt(0).toUpperCase() || '?'}
                     </div>
                     <span className="font-medium text-sm">{comment.user_name}</span>
@@ -161,7 +161,7 @@ export default function Comments({ articleId }: CommentsProps) {
                   </div>
                   {isLoggedIn && (
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
-                      <button onClick={() => setReplyTo(replyTo === comment.id ? null : comment.id)} className="text-xs text-blue-600 hover:underline">Reply</button>
+                      <button onClick={() => setReplyTo(replyTo === comment.id ? null : comment.id)} className="text-xs text-brand-600 hover:underline">Reply</button>
                       <button onClick={() => deleteComment(comment.id)} className="text-xs text-red-500 hover:underline">Delete</button>
                     </div>
                   )}

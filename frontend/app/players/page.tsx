@@ -75,7 +75,7 @@ export default function PlayersPage() {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-4">Players</h1>
           <p className="text-lg">Browse players across all leagues</p>
@@ -130,8 +130,8 @@ export default function PlayersPage() {
                   .toUpperCase();
                 return (
                 <Link key={player.id} href={`/players/${player.id}`} className="block h-full">
-                  <div className="h-full flex items-center gap-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:shadow-lg hover:border-blue-300 dark:hover:border-blue-700 transition cursor-pointer">
-                    <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/40 flex items-center justify-center text-sm font-bold text-blue-700 dark:text-blue-300 flex-shrink-0 overflow-hidden">
+                  <div className="h-full flex items-center gap-4 p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:shadow-lg hover:border-brand-300 dark:hover:border-brand-700 transition cursor-pointer">
+                    <div className="w-12 h-12 rounded-full bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center text-sm font-bold text-brand-700 dark:text-brand-300 flex-shrink-0 overflow-hidden">
                       {player.photo_url ? (
                         <img src={player.photo_url} alt={player.name} loading="lazy" className="w-12 h-12 rounded-full object-cover" />
                       ) : (
@@ -142,7 +142,7 @@ export default function PlayersPage() {
                       <h3 className="font-bold truncate">{player.name}</h3>
                       <div className="flex items-center gap-2 mt-0.5">
                         {player.position && (
-                          <span className="px-2 py-0.5 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                          <span className="px-2 py-0.5 rounded text-xs font-medium bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200">
                             {player.position}
                           </span>
                         )}

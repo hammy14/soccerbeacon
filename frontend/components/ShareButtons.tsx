@@ -46,7 +46,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
         href={shareLinks.twitter}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors"
+        className="w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-brand-100 dark:hover:bg-brand-900 transition-colors"
         aria-label="Share on Twitter"
         title="Share on Twitter"
       >
@@ -60,7 +60,7 @@ export default function ShareButtons({ url, title }: ShareButtonsProps) {
         href={shareLinks.facebook}
         target="_blank"
         rel="noopener noreferrer"
-        className="w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-blue-100 dark:hover:bg-blue-900 transition-colors"
+        className="w-9 h-9 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-brand-100 dark:hover:bg-brand-900 transition-colors"
         aria-label="Share on Facebook"
         title="Share on Facebook"
       >

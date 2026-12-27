@@ -115,10 +115,10 @@ export default function LeaguesPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Leagues Directory</h1>
-          <p className="text-blue-100">
+          <p className="text-brand-100">
             Explore football leagues from around the world
           </p>
         </div>
@@ -139,7 +139,7 @@ export default function LeaguesPage() {
                   setSearch(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
           </div>
@@ -157,7 +157,7 @@ export default function LeaguesPage() {
                   setConfederation(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="">All Confederations</option>
                 {CONFEDERATIONS.map((conf) => (
@@ -179,7 +179,7 @@ export default function LeaguesPage() {
                   setLevel(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="">All Levels</option>
                 <option value="1">Tier 1 (Top Division)</option>
@@ -199,7 +199,7 @@ export default function LeaguesPage() {
                   setProfessionalStatus(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="">All Status</option>
                 <option value="fully_professional">Fully Professional</option>
@@ -216,7 +216,7 @@ export default function LeaguesPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="name">Name (A-Z)</option>
                 <option value="founded">Founded Year</option>
@@ -254,7 +254,7 @@ export default function LeaguesPage() {
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
             <p className="mt-4 text-gray-600 dark:text-gray-400">Loading leagues...</p>
           </div>
         ) : sortedLeagues.length === 0 ? (
@@ -290,7 +290,7 @@ export default function LeaguesPage() {
 
                   {/* Card Body */}
                   <div className="p-4">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">
                       {league.name}
                     </h3>
                     <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
@@ -325,7 +325,7 @@ export default function LeaguesPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-600 dark:text-gray-400">Status:</span>
-                        <span className="inline-block px-2 py-1 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                        <span className="inline-block px-2 py-1 rounded text-xs font-medium bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200">
                           {league.professional_status === 'fully_professional'
                             ? 'Professional'
                             : league.professional_status === 'semi_professional'
@@ -338,7 +338,7 @@ export default function LeaguesPage() {
 
                   {/* Card Footer */}
                   <div className="px-4 py-3 bg-gray-50 dark:bg-gray-700/50 border-t border-gray-200 dark:border-gray-700">
-                    <p className="text-sm text-blue-600 dark:text-blue-400 font-medium group-hover:underline">
+                    <p className="text-sm text-brand-600 dark:text-brand-400 font-medium group-hover:underline">
                       View Details →
                     </p>
                   </div>
@@ -363,7 +363,7 @@ export default function LeaguesPage() {
                     onClick={() => setCurrentPage(page)}
                     className={`px-3 py-2 rounded-lg transition ${
                       currentPage === page
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-brand-600 text-white'
                         : 'border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
                     }`}
                   >

@@ -93,7 +93,7 @@ export default function Home() {
     return (
       <div className="container py-12">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
           <p className="mt-4 text-gray-600">Loading Soccer Beacon...</p>
         </div>
       </div>
@@ -106,7 +106,7 @@ export default function Home() {
       <StructuredData data={websiteSchema} />
       
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-700 to-blue-900 dark:from-blue-900 dark:to-blue-950 text-white py-10">
+      <section className="bg-gradient-to-r from-brand-700 to-brand-900 dark:from-brand-900 dark:to-brand-950 text-white py-10">
         <div className="container">
           <div className="mb-6">
             <Logo width={320} height={75} variant="full" theme="dark" />
@@ -136,14 +136,14 @@ export default function Home() {
 
       {/* Today's Matches - Live Scores Widget */}
       {todayMatches.length > 0 && (
-        <section className="bg-blue-50 dark:bg-blue-900/20 py-12 border-b border-blue-200 dark:border-blue-800">
+        <section className="bg-brand-50 dark:bg-brand-900/20 py-12 border-b border-brand-200 dark:border-brand-800">
           <div className="container">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold flex items-center gap-2">
                 <span className="inline-block w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
                 Today&apos;s Matches
               </h2>
-              <Link href="/matches?filter=today" className="text-blue-600 dark:text-blue-400 hover:underline text-sm">
+              <Link href="/matches?filter=today" className="text-brand-600 dark:text-brand-400 hover:underline text-sm">
                 View All →
               </Link>
             </div>
@@ -194,7 +194,7 @@ export default function Home() {
           <div className="container">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-3xl font-bold">League Standings Preview</h2>
-              <Link href="/standings" className="text-blue-600 dark:text-blue-400 hover:underline">
+              <Link href="/standings" className="text-brand-600 dark:text-brand-400 hover:underline">
                 View All →
               </Link>
             </div>
@@ -234,7 +234,7 @@ export default function Home() {
       <section className="container py-16">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-3xl font-bold">Upcoming Matches</h2>
-          <Link href="/fixtures" className="text-blue-600 dark:text-blue-400 hover:underline">
+          <Link href="/fixtures" className="text-brand-600 dark:text-brand-400 hover:underline">
             View Calendar →
           </Link>
         </div>
@@ -257,7 +257,7 @@ export default function Home() {
           <div className="container">
             <div className="flex items-center justify-between mb-8">
               <h2 className="text-3xl font-bold">Latest Articles</h2>
-              <Link href="/articles" className="text-blue-600 dark:text-blue-400 hover:underline">
+              <Link href="/articles" className="text-brand-600 dark:text-brand-400 hover:underline">
                 Read More →
               </Link>
             </div>
@@ -271,24 +271,24 @@ export default function Home() {
       )}
 
       {/* Newsletter Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-16">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-16">
         <div className="container text-center">
           <h2 className="text-3xl font-bold mb-4">Stay Updated with Soccer Beacon</h2>
-          <p className="text-lg mb-8 text-blue-100">
+          <p className="text-lg mb-8 text-brand-100">
             Get the latest soccer news, match previews, and analysis delivered to your inbox
           </p>
           <form className="flex gap-2 max-w-md mx-auto flex-col sm:flex-row">
             <input
               type="email"
               placeholder="Enter your email"
-              className="flex-1 px-4 py-3 rounded-lg text-gray-900 dark:text-gray-100 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="flex-1 px-4 py-3 rounded-lg text-gray-900 dark:text-gray-100 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-400"
               required
             />
-            <button type="submit" className="btn btn-primary bg-white text-blue-600 hover:bg-blue-50 font-semibold">
+            <button type="submit" className="btn btn-primary bg-white text-brand-600 hover:bg-brand-50 font-semibold">
               Subscribe
             </button>
           </form>
-          <p className="text-sm text-blue-100 mt-4">We respect your privacy. Unsubscribe at any time.</p>
+          <p className="text-sm text-brand-100 mt-4">We respect your privacy. Unsubscribe at any time.</p>
         </div>
       </section>
 

@@ -59,7 +59,7 @@ export default function PhaseIndicator() {
   const progressPercent = Math.round((completedTasks / totalTasks) * 100)
 
   return (
-    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-6 border border-blue-200 dark:border-blue-800">
+    <div className="bg-gradient-to-r from-brand-50 to-indigo-50 dark:from-brand-900/20 dark:to-indigo-900/20 rounded-lg p-6 border border-brand-200 dark:border-brand-800">
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
           Project Progress
@@ -75,13 +75,13 @@ export default function PhaseIndicator() {
           <span className="text-sm font-semibold text-gray-700 dark:text-gray-300">
             Overall Progress
           </span>
-          <span className="text-sm font-bold text-blue-600 dark:text-blue-400">
+          <span className="text-sm font-bold text-brand-600 dark:text-brand-400">
             {completedTasks}/{totalTasks} Tasks ({progressPercent}%)
           </span>
         </div>
         <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 overflow-hidden">
           <div
-            className="bg-gradient-to-r from-blue-500 to-indigo-600 h-full rounded-full transition-all duration-500"
+            className="bg-gradient-to-r from-brand-500 to-indigo-600 h-full rounded-full transition-all duration-500"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -96,7 +96,7 @@ export default function PhaseIndicator() {
               phase.status === 'completed'
                 ? 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700'
                 : phase.status === 'in-progress'
-                ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-300 dark:border-blue-700'
+                ? 'bg-brand-50 dark:bg-brand-900/20 border-brand-300 dark:border-brand-700'
                 : 'bg-gray-50 dark:bg-gray-800 border-gray-300 dark:border-gray-600'
             }`}
           >
@@ -107,7 +107,7 @@ export default function PhaseIndicator() {
                     phase.status === 'completed'
                       ? 'bg-green-500 text-white'
                       : phase.status === 'in-progress'
-                      ? 'bg-blue-500 text-white'
+                      ? 'bg-brand-500 text-white'
                       : 'bg-gray-400 text-white'
                   }`}
                 >
@@ -128,7 +128,7 @@ export default function PhaseIndicator() {
                     phase.status === 'completed'
                       ? 'bg-green-200 dark:bg-green-900 text-green-800 dark:text-green-200'
                       : phase.status === 'in-progress'
-                      ? 'bg-blue-200 dark:bg-blue-900 text-blue-800 dark:text-blue-200'
+                      ? 'bg-brand-200 dark:bg-brand-900 text-brand-800 dark:text-brand-200'
                       : 'bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-300'
                   }`}
                 >
@@ -150,7 +150,7 @@ export default function PhaseIndicator() {
                       phase.status === 'completed'
                         ? 'bg-green-500'
                         : phase.status === 'in-progress'
-                        ? 'bg-blue-500'
+                        ? 'bg-brand-500'
                         : 'bg-gray-400'
                     }`}
                     style={{
@@ -165,8 +165,8 @@ export default function PhaseIndicator() {
       </div>
 
       {/* Current Phase Info */}
-      <div className="mt-6 p-4 bg-blue-100 dark:bg-blue-900/40 border border-blue-300 dark:border-blue-700 rounded-lg">
-        <p className="text-sm text-blue-900 dark:text-blue-200">
+      <div className="mt-6 p-4 bg-brand-100 dark:bg-brand-900/40 border border-brand-300 dark:border-brand-700 rounded-lg">
+        <p className="text-sm text-brand-900 dark:text-brand-200">
           <strong>Current Phase:</strong> Phase 4 - Frontend UI Components
           <br />
           <strong>Status:</strong> Ready to start (0/7 tasks completed)

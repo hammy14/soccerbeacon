@@ -75,13 +75,13 @@ export default function ArticleDetailsPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">
-          <Link href="/articles" className="text-blue-200 hover:text-white mb-4 inline-block">
+          <Link href="/articles" className="text-brand-200 hover:text-white mb-4 inline-block">
             ← Back to Articles
           </Link>
           <h1 className="text-4xl font-bold mb-4">{article.title}</h1>
-          <div className="flex items-center gap-4 text-blue-200">
+          <div className="flex items-center gap-4 text-brand-200">
             {article.author && (
               <span>By {article.author}</span>
             )}

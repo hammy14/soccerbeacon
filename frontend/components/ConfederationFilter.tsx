@@ -9,7 +9,7 @@ interface ConfederationFilterProps {
 }
 
 const CONFEDERATIONS = [
-  { code: 'UEFA', name: 'UEFA', color: 'bg-blue-100 dark:bg-blue-900' },
+  { code: 'UEFA', name: 'UEFA', color: 'bg-brand-100 dark:bg-brand-900' },
   { code: 'CONMEBOL', name: 'CONMEBOL', color: 'bg-yellow-100 dark:bg-yellow-900' },
   { code: 'AFC', name: 'AFC', color: 'bg-red-100 dark:bg-red-900' },
   { code: 'CAF', name: 'CAF', color: 'bg-green-100 dark:bg-green-900' },
@@ -71,12 +71,12 @@ export default function ConfederationFilter({
           {selected.map((conf) => (
             <div
               key={conf}
-              className="inline-flex items-center gap-2 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 px-3 py-1 rounded-full text-sm"
+              className="inline-flex items-center gap-2 bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200 px-3 py-1 rounded-full text-sm"
             >
               {conf}
               <button
                 onClick={() => toggleConfederation(conf)}
-                className="hover:text-blue-600 dark:hover:text-blue-400"
+                className="hover:text-brand-600 dark:hover:text-brand-400"
               >
                 <X className="w-4 h-4" />
               </button>

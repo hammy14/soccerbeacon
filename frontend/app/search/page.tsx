@@ -90,7 +90,7 @@ function SearchContent() {
 
   return (
     <div>
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-6">Search</h1>
           <div className="max-w-2xl">
@@ -99,7 +99,7 @@ function SearchContent() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search leagues, teams, players, articles..."
-              className="w-full px-5 py-3 rounded-lg text-gray-900 text-lg focus:ring-2 focus:ring-blue-300 focus:outline-none"
+              className="w-full px-5 py-3 rounded-lg text-gray-900 text-lg focus:ring-2 focus:ring-brand-300 focus:outline-none"
               autoFocus
             />
           </div>

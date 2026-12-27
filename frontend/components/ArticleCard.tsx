@@ -30,13 +30,13 @@ export default function ArticleCard({ article }: { article: Article }) {
           />
         ) : (
           // Branded placeholder keeps cards uniform when an article has no image.
-          <div className="w-full h-48 bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center text-white/90 text-4xl">
+          <div className="w-full h-48 bg-gradient-to-br from-brand-600 to-brand-800 flex items-center justify-center text-white/90 text-4xl">
             ⚽
           </div>
         )}
         <div className="p-6 flex flex-col flex-1">
           {article.league_name && (
-            <span className="inline-block self-start mb-2 px-2 py-1 rounded text-xs font-medium bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+            <span className="inline-block self-start mb-2 px-2 py-1 rounded text-xs font-medium bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200">
               {article.league_name}
             </span>
           )}

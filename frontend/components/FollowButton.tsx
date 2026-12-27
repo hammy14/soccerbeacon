@@ -74,7 +74,7 @@ export default function FollowButton({ entityType, entityId, className = '' }: F
   const base =
     'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-60';
   const style = following
-    ? 'bg-white text-blue-700 hover:bg-blue-50'
+    ? 'bg-white text-brand-700 hover:bg-brand-50'
     : 'bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25';
 
   return (

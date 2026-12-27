@@ -70,10 +70,10 @@ export default function AdminPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Admin Dashboard</h1>
-          <p className="text-blue-200">Welcome, {user.email}</p>
+          <p className="text-brand-200">Welcome, {user.email}</p>
         </div>
       </section>
 
@@ -86,25 +86,25 @@ export default function AdminPage() {
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
               <div className="card p-6 text-center">
-                <div className="text-4xl font-bold text-blue-600 mb-2">
+                <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalLeagues || 0}
                 </div>
                 <p className="text-gray-600">Leagues</p>
               </div>
               <div className="card p-6 text-center">
-                <div className="text-4xl font-bold text-blue-600 mb-2">
+                <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalTeams || 0}
                 </div>
                 <p className="text-gray-600">Teams</p>
               </div>
               <div className="card p-6 text-center">
-                <div className="text-4xl font-bold text-blue-600 mb-2">
+                <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalMatches || 0}
                 </div>
                 <p className="text-gray-600">Matches</p>
               </div>
               <div className="card p-6 text-center">
-                <div className="text-4xl font-bold text-blue-600 mb-2">
+                <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalArticles || 0}
                 </div>
                 <p className="text-gray-600">Articles</p>

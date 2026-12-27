@@ -73,7 +73,7 @@ export default function ArticlesPage() {
   return (
     <div>
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">
           <h1 className="text-4xl font-bold mb-2">Football Articles</h1>
           <p className="text-lg">Read the latest news and analysis</p>
@@ -108,7 +108,7 @@ export default function ArticlesPage() {
           <>
             {featured && (
               <div className="mb-8">
-                <span className="inline-block mb-3 px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                <span className="inline-block mb-3 px-3 py-1 rounded-full text-xs font-semibold bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200">
                   Featured
                 </span>
                 <ArticleCard article={featured} />

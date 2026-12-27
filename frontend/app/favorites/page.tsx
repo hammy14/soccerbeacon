@@ -54,13 +54,13 @@ export default function FavoritesPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <Star className="w-7 h-7 fill-current" />
             My Favorites
           </h1>
-          <p className="text-blue-100 mt-2">Teams and leagues you follow.</p>
+          <p className="text-brand-100 mt-2">Teams and leagues you follow.</p>
         </div>
       </section>
 
@@ -84,7 +84,7 @@ export default function FavoritesPage() {
         {!loading && leagues.length > 0 && (
           <div className="mb-10">
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-blue-600" /> Leagues
+              <Trophy className="w-5 h-5 text-brand-600" /> Leagues
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {leagues.map((f) => (
@@ -97,7 +97,7 @@ export default function FavoritesPage() {
         {!loading && teams.length > 0 && (
           <div>
             <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-blue-600" /> Teams
+              <Shield className="w-5 h-5 text-brand-600" /> Teams
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {teams.map((f) => (
@@ -128,7 +128,7 @@ function FavoriteCard({
         {entity.logo_url ? (
           <img src={entity.logo_url} alt={entity.name} className="h-12 w-12 object-contain" />
         ) : (
-          <div className="h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-lg">⚽</div>
+          <div className="h-12 w-12 rounded-full bg-brand-100 dark:bg-brand-900 flex items-center justify-center text-lg">⚽</div>
         )}
         <div className="min-w-0">
           <p className="font-semibold text-gray-900 dark:text-white truncate">{entity.name}</p>

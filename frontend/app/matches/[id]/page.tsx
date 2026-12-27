@@ -126,7 +126,7 @@ export default function MatchDetailsPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading match details...</p>
         </div>
       </div>
@@ -139,7 +139,7 @@ export default function MatchDetailsPage() {
         <div className="container py-12">
           <Link
             href="/matches"
-            className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-6"
+            className="inline-flex items-center gap-2 text-brand-600 dark:text-brand-400 hover:underline mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Matches
@@ -159,11 +159,11 @@ export default function MatchDetailsPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Hero Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">
           <Link
             href="/matches"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4 transition"
+            className="inline-flex items-center gap-2 text-brand-100 hover:text-white mb-4 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Matches
@@ -188,14 +188,14 @@ export default function MatchDetailsPage() {
                   <div className="text-5xl font-bold mb-2">
                     {match.home_score} - {match.away_score}
                   </div>
-                  <div className={`text-lg font-semibold ${isLive ? 'text-red-300' : 'text-blue-100'}`}>
+                  <div className={`text-lg font-semibold ${isLive ? 'text-red-300' : 'text-brand-100'}`}>
                     {isLive ? '🔴 LIVE' : 'Final'}
                   </div>
                 </div>
               ) : (
                 <div>
                   <div className="text-2xl font-bold mb-2">vs</div>
-                  <div className="text-blue-100">
+                  <div className="text-brand-100">
                     {matchDateTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export default function MatchDetailsPage() {
           </div>
 
           {/* Match Info */}
-          <div className="flex flex-wrap gap-6 text-sm text-blue-100">
+          <div className="flex flex-wrap gap-6 text-sm text-brand-100">
             {match.league_name && (
               <div className="flex items-center gap-2">
                 <span>{match.league_name}</span>
@@ -250,7 +250,7 @@ export default function MatchDetailsPage() {
                 onClick={() => setActiveTab('overview')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'overview'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -260,7 +260,7 @@ export default function MatchDetailsPage() {
                 onClick={() => setActiveTab('lineups')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'lineups'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -270,7 +270,7 @@ export default function MatchDetailsPage() {
                 onClick={() => setActiveTab('events')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'events'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -281,7 +281,7 @@ export default function MatchDetailsPage() {
                   onClick={() => setActiveTab('stats')}
                   className={`flex-1 px-6 py-4 font-semibold transition ${
                     activeTab === 'stats'
-                      ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                      ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -293,7 +293,7 @@ export default function MatchDetailsPage() {
                   onClick={() => setActiveTab('h2h')}
                   className={`flex-1 px-6 py-4 font-semibold transition ${
                     activeTab === 'h2h'
-                      ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                      ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                   }`}
                 >
@@ -384,7 +384,7 @@ export default function MatchDetailsPage() {
                                 <p className="text-sm font-medium text-gray-900 dark:text-white">{player.name}</p>
                                 <p className="text-xs text-gray-600 dark:text-gray-400">{player.position}</p>
                               </div>
-                              <span className="inline-block w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
+                              <span className="inline-block w-6 h-6 bg-brand-600 text-white text-xs font-bold rounded-full flex items-center justify-center">
                                 {player.number}
                               </span>
                             </Link>
@@ -450,7 +450,7 @@ export default function MatchDetailsPage() {
                         </div>
                         <div className="w-32 h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-blue-600"
+                            className="h-full bg-brand-600"
                             style={{ width: `${(stat.home / (stat.home + stat.away)) * 100}%` }}
                           ></div>
                         </div>

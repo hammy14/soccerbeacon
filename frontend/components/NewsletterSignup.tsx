@@ -42,14 +42,14 @@ export default function NewsletterSignup() {
   };
 
   return (
-    <div className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-12 rounded-lg">
+    <div className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-12 rounded-lg">
       <div className="max-w-md mx-auto px-4">
         <div className="flex items-center gap-3 mb-4">
           <Mail size={28} />
           <h3 className="text-2xl font-bold">Stay Updated</h3>
         </div>
 
-        <p className="text-blue-100 mb-6">
+        <p className="text-brand-100 mb-6">
           Get the latest soccer news, match previews, and analysis delivered to your inbox every week.
         </p>
 
@@ -61,13 +61,13 @@ export default function NewsletterSignup() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
-              className="flex-1 px-4 py-3 rounded-lg text-gray-900 dark:text-gray-100 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:opacity-50"
+              className="flex-1 px-4 py-3 rounded-lg text-gray-900 dark:text-gray-100 dark:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-400 disabled:opacity-50"
               required
             />
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="px-6 py-3 bg-white text-brand-600 font-semibold rounded-lg hover:bg-brand-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {loading ? 'Subscribing...' : 'Subscribe'}
             </button>
@@ -88,7 +88,7 @@ export default function NewsletterSignup() {
           )}
         </form>
 
-        <p className="text-xs text-blue-200 mt-4">
+        <p className="text-xs text-brand-200 mt-4">
           We respect your privacy. Unsubscribe at any time.
         </p>
       </div>

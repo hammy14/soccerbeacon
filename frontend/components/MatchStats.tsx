@@ -30,7 +30,7 @@ function StatBar({ label, home, away }: { label: string; home: number; away: num
       </div>
       <div className="flex h-2 rounded-full overflow-hidden bg-gray-200">
         <div
-          className="bg-blue-500 transition-all duration-500"
+          className="bg-brand-500 transition-all duration-500"
           style={{ width: `${homePercent}%` }}
         />
         <div

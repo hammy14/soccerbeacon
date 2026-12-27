@@ -108,7 +108,7 @@ export default function FixturesPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading fixtures...</p>
         </div>
       </div>
@@ -118,13 +118,13 @@ export default function FixturesPage() {
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       {/* Header */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 dark:from-blue-900 dark:to-blue-950 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 dark:from-brand-900 dark:to-brand-950 text-white py-6">
         <div className="container">
           <div className="flex items-center gap-3 mb-2">
             <Calendar className="w-8 h-8" />
             <h1 className="text-4xl font-bold">Upcoming Fixtures</h1>
           </div>
-          <p className="text-blue-100">Browse upcoming matches from your favorite leagues</p>
+          <p className="text-brand-100">Browse upcoming matches from your favorite leagues</p>
         </div>
       </section>
 
@@ -139,7 +139,7 @@ export default function FixturesPage() {
               <select
                 value={selectedLeague}
                 onChange={(e) => setSelectedLeague(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="">All Leagues</option>
                 {leagues.map((league) => (
@@ -158,7 +158,7 @@ export default function FixturesPage() {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
 
@@ -167,7 +167,7 @@ export default function FixturesPage() {
                 onClick={() => setViewMode('list')}
                 className={`px-4 py-2 rounded-lg font-medium transition ${
                   viewMode === 'list'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-brand-600 text-white'
                     : 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
@@ -177,7 +177,7 @@ export default function FixturesPage() {
                 onClick={() => setViewMode('calendar')}
                 className={`px-4 py-2 rounded-lg font-medium transition ${
                   viewMode === 'calendar'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-brand-600 text-white'
                     : 'bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-300 dark:hover:bg-gray-600'
                 }`}
               >
@@ -192,7 +192,7 @@ export default function FixturesPage() {
                 setSelectedLeague('');
                 setSelectedDate('');
               }}
-              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              className="text-sm text-brand-600 dark:text-brand-400 hover:underline"
             >
               Clear Filters
             </button>
@@ -253,7 +253,7 @@ export default function FixturesPage() {
                               </div>
                             </div>
                             <div className="text-right ml-4">
-                              <p className="text-sm font-semibold text-blue-600 dark:text-blue-400">
+                              <p className="text-sm font-semibold text-brand-600 dark:text-brand-400">
                                 {new Date(match.match_date).toLocaleTimeString('en-US', {
                                   hour: '2-digit',
                                   minute: '2-digit',
@@ -327,7 +327,7 @@ export default function FixturesPage() {
                               <Link
                                 key={match.id}
                                 href={`/matches/${match.id}`}
-                                className="block text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 p-1 rounded hover:bg-blue-200 dark:hover:bg-blue-800 transition truncate"
+                                className="block text-xs bg-brand-100 dark:bg-brand-900 text-brand-800 dark:text-brand-200 p-1 rounded hover:bg-brand-200 dark:hover:bg-brand-800 transition truncate"
                               >
                                 {match.home_team_name.substring(0, 3)} vs {match.away_team_name.substring(0, 3)}
                               </Link>

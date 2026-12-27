@@ -102,7 +102,7 @@ export default function LeagueDetailPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading league details...</p>
         </div>
       </div>
@@ -115,7 +115,7 @@ export default function LeagueDetailPage() {
         <div className="container py-12">
           <Link
             href="/leagues"
-            className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-6"
+            className="inline-flex items-center gap-2 text-brand-600 dark:text-brand-400 hover:underline mb-6"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Leagues
@@ -156,11 +156,11 @@ export default function LeagueDetailPage() {
         }}
       />
       {/* Header */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-800 text-white py-6">
+      <section className="bg-gradient-to-r from-brand-600 to-brand-800 text-white py-6">
         <div className="container">
           <Link
             href="/leagues"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-white mb-4 transition"
+            className="inline-flex items-center gap-2 text-brand-100 hover:text-white mb-4 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Leagues
@@ -179,7 +179,7 @@ export default function LeagueDetailPage() {
                 <h1 className="text-4xl font-bold mb-2">{league.name}</h1>
                 <FollowButton entityType="league" entityId={league.id} />
               </div>
-              <p className="text-blue-100 text-lg">{league.country}</p>
+              <p className="text-brand-100 text-lg">{league.country}</p>
             </div>
           </div>
         </div>
@@ -190,7 +190,7 @@ export default function LeagueDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Globe className="w-5 h-5 text-blue-600" />
+              <Globe className="w-5 h-5 text-brand-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">Confederation</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -200,7 +200,7 @@ export default function LeagueDetailPage() {
 
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Trophy className="w-5 h-5 text-blue-600" />
+              <Trophy className="w-5 h-5 text-brand-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">League Level</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -210,7 +210,7 @@ export default function LeagueDetailPage() {
 
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Users className="w-5 h-5 text-blue-600" />
+              <Users className="w-5 h-5 text-brand-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">Teams</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -220,7 +220,7 @@ export default function LeagueDetailPage() {
 
           <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow">
             <div className="flex items-center gap-3 mb-2">
-              <Calendar className="w-5 h-5 text-blue-600" />
+              <Calendar className="w-5 h-5 text-brand-600" />
               <span className="text-sm text-gray-600 dark:text-gray-400">Founded</span>
             </div>
             <p className="text-xl font-bold text-gray-900 dark:text-white">
@@ -311,14 +311,14 @@ export default function LeagueDetailPage() {
                   href={league.official_website_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 text-blue-600 dark:text-blue-400 hover:underline mb-4"
+                  className="flex items-center gap-2 text-brand-600 dark:text-brand-400 hover:underline mb-4"
                 >
                   <ExternalLink className="w-4 h-4" />
                   Official Website
                 </a>
               )}
 
-              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 text-sm text-blue-900 dark:text-blue-200">
+              <div className="bg-brand-50 dark:bg-brand-900/20 rounded-lg p-4 text-sm text-brand-900 dark:text-brand-200">
                 <p className="font-semibold mb-2">League Stats</p>
                 <ul className="space-y-1">
                   <li>Teams: {league.number_of_teams || 'N/A'}</li>
@@ -338,7 +338,7 @@ export default function LeagueDetailPage() {
                 onClick={() => setActiveTab('standings')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'standings'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -348,7 +348,7 @@ export default function LeagueDetailPage() {
                 onClick={() => setActiveTab('teams')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'teams'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -358,7 +358,7 @@ export default function LeagueDetailPage() {
                 onClick={() => setActiveTab('scorers')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'scorers'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -368,7 +368,7 @@ export default function LeagueDetailPage() {
                 onClick={() => setActiveTab('fixtures')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'fixtures'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
@@ -378,7 +378,7 @@ export default function LeagueDetailPage() {
                 onClick={() => setActiveTab('news')}
                 className={`flex-1 px-6 py-4 font-semibold transition ${
                   activeTab === 'news'
-                    ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600'
+                    ? 'text-brand-600 dark:text-brand-400 border-b-2 border-brand-600'
                     : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
