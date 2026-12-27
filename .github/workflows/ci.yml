@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (lint + unit tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Syntax check all backend files
+        run: node -e "const fs=require('fs');const cp=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>{const p=d+'/'+e.name;if(e.name==='node_modules')return[];return e.isDirectory()?walk(p):(p.endsWith('.js')?[p]:[])});for(const f of walk('.')){cp.execSync('node --check '+JSON.stringify(f))}console.log('syntax ok')"
+      - name: Unit tests (no DB/server)
+        run: npm run test:ci
+        env:
+          JWT_SECRET: ci-test-secret
+
+  frontend:
+    name: Frontend (build + type-check)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Production build (includes TypeScript type-check)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: https://soccerbeacon.com
