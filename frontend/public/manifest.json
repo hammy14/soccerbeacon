@@ -1,0 +1,16 @@
+{
+  "name": "Soccer Beacon",
+  "short_name": "SoccerBeacon",
+  "description": "Global football coverage — leagues, standings, teams, players, and news.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#1e40af",
+  "categories": ["sports", "news"],
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

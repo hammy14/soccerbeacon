@@ -162,6 +162,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/uploads', require('./routes/uploads'));
 app.use('/api/comments', require('./routes/comments'));
 app.use('/api/favorites', require('./routes/favorites'));
+app.use('/api/client-errors', require('./routes/clientErrors'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/newsletter', require('./routes/newsletter'));
 app.use('/api/affiliates', require('./routes/affiliates'));

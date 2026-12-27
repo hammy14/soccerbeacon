@@ -94,7 +94,7 @@ export default function Home() {
       <div className="container py-12">
         <div className="text-center">
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600"></div>
-          <p className="mt-4 text-gray-600">Loading Soccer Beacon...</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">Loading Soccer Beacon...</p>
         </div>
       </div>
     );

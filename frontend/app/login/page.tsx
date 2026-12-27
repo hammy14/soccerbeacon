@@ -95,7 +95,7 @@ export default function LoginPage() {
             </form>
 
             <div className="mt-6 text-center">
-              <p className="text-gray-600">
+              <p className="text-gray-600 dark:text-gray-400">
                 Don&apos;t have an account?{' '}
                 <Link href="/register" className="text-brand-600 hover:underline">
                   Create one

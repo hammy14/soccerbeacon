@@ -17,7 +17,7 @@ export default function MatchCard({ match }: { match: Match }) {
   return (
     <div className="card p-6">
       <div className="flex justify-between items-center mb-4">
-        <span className="text-xs text-gray-600">
+        <span className="text-xs text-gray-600 dark:text-gray-400">
           {formatDistanceToNow(new Date(match.match_date), { addSuffix: true })}
         </span>
         <span className={`badge ${isLive ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'}`}>
@@ -36,7 +36,7 @@ export default function MatchCard({ match }: { match: Match }) {
               {match.home_score} - {match.away_score}
             </div>
           ) : (
-            <div className="text-gray-600">vs</div>
+            <div className="text-gray-600 dark:text-gray-400">vs</div>
           )}
         </div>
 

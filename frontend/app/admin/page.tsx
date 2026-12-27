@@ -89,25 +89,25 @@ export default function AdminPage() {
                 <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalLeagues || 0}
                 </div>
-                <p className="text-gray-600">Leagues</p>
+                <p className="text-gray-600 dark:text-gray-400">Leagues</p>
               </div>
               <div className="card p-6 text-center">
                 <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalTeams || 0}
                 </div>
-                <p className="text-gray-600">Teams</p>
+                <p className="text-gray-600 dark:text-gray-400">Teams</p>
               </div>
               <div className="card p-6 text-center">
                 <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalMatches || 0}
                 </div>
-                <p className="text-gray-600">Matches</p>
+                <p className="text-gray-600 dark:text-gray-400">Matches</p>
               </div>
               <div className="card p-6 text-center">
                 <div className="text-4xl font-bold text-brand-600 mb-2">
                   {stats?.totalArticles || 0}
                 </div>
-                <p className="text-gray-600">Articles</p>
+                <p className="text-gray-600 dark:text-gray-400">Articles</p>
               </div>
             </div>
 

@@ -69,7 +69,7 @@ export default function TeamsPage() {
         <div className="flex gap-3 flex-wrap mb-8">
           <button
             onClick={() => setSelectedLeague('')}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${!selectedLeague ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${!selectedLeague ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
           >
             All Leagues
           </button>
@@ -77,7 +77,7 @@ export default function TeamsPage() {
             <button
               key={l.id}
               onClick={() => setSelectedLeague(String(l.id))}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedLeague === String(l.id) ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${selectedLeague === String(l.id) ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600'}`}
             >
               {l.name}
             </button>
